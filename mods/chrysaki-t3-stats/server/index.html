@@ -50,6 +50,7 @@ main { display: grid; gap: 12px; padding: 4px 16px 24px;
 .muted { color: var(--muted); }
 .stats { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px;
   border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--text2); font-variant-numeric: tabular-nums; }
+.stats > :nth-child(2) { min-inline-size: calc(9ch + 20px); }
 .empty { grid-column: 1 / -1; padding: 32px 12px; text-align: center; color: var(--muted);
   border: 1px dashed var(--border); border-radius: 2px; }
 .icon { width: 16px; height: 16px; vertical-align: -3px; margin-inline-end: 4px; }
@@ -58,7 +59,7 @@ main { display: grid; gap: 12px; padding: 4px 16px 24px;
 @media (prefers-reduced-motion: no-preference) {
   .card, .empty { animation: arrive var(--motion-enter) var(--motion-out); }
   .card { transition: opacity var(--motion-enter) var(--motion-out); }
-  .fill { transition: transform var(--motion-data) var(--motion-out); }
+  .fill:not(.quiet) { transition: transform var(--motion-data) var(--motion-out); }
   #status .icon, .label .icon { animation: signal var(--motion-signal) var(--motion-out); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -208,6 +209,14 @@ function patch(current, next) {
   if (current.nodeType === Node.TEXT_NODE) {
     current.data = next.data;
     return;
+  }
+  if (next.classList.contains("fill")) {
+    // Compare authored scales without reading layout. Tiny telemetry steps settle immediately.
+    const oldScale = Number(current.style.transform.slice(7, -1));
+    const newScale = Number(next.style.transform.slice(7, -1));
+    const sameBand = ["ctx", "lim", "warn", "crit"].some(band =>
+      current.classList.contains(band) && next.classList.contains(band));
+    next.classList.toggle("quiet", sameBand && Math.abs(newScale - oldScale) < .02);
   }
   for (const attr of next.attributes) {
     if (current.getAttribute(attr.name) !== attr.value) current.setAttribute(attr.name, attr.value);

@@ -56,3 +56,29 @@ Times are milliseconds, shown as median [minimum–maximum], ten trials per cell
 The short variant settled sooner for all four cases. At the stress-feed interval the long bar was still moving when the next value arrived. The shorter transition leaves a stationary interval between samples. The numeric value is available throughout. Animation and DOM comparison add renderer time relative to the baseline. The measured stream still delivered approximately 60 frame callbacks per second on this machine. CPU figures cover main-thread tasks, excluding GPU and browser-process CPU.
 
 Changing from “live” to “server unreachable” shifted the status glyph in the original header. Reserving space for the longer label removed measured shift in the final replay. Reduced motion settled at the first observed frame in every case. Measurements use headless Chromium 158 on this shared workstation. Repeat the replay with Playwright on NODE_PATH and its FFmpeg installed using `node research/motion/replay.cjs`.
+
+## Round two · steady feed
+
+Chromium received 60 updates per run, 150 ms apart, repeated ten times for each revision. Each update incremented turns and changed usage by one percentage point. The three revisions rotated through the first, second and third slots. Each trial used one fresh page and allowed the entrance to settle before the first update. CPU covers renderer main-thread tasks across the full interval, including animation between polls.
+
+| Revision | Median CPU ms/update [min–max] | Long tasks ≥50 ms across 600 updates | Shift sum |
+|---|---:|---:|---:|
+| before | 2.07 [2.01–2.63] | 0 | 0.00000 |
+| round1 | 5.27 [4.78–5.93] | 0 | 0.00049 |
+| round2 | 1.78 [1.60–2.48] | 0 | 0.00000 |
+
+One isolated update per revision, measured through the next 150 ms. Style and layout times are CDP counters. Poll wall time measures the asynchronous poll through DOM writes. The remainder of task duration includes other renderer work.
+
+| Revision | Task ms | Poll wall ms | Style passes | Style ms | Layout passes | Layout ms |
+|---|---:|---:|---:|---:|---:|---:|
+| before | 4.94 | 0.20 | 1 | 0.24 | 1 | 0.38 |
+| round1 | 9.37 | 0.70 | 6 | 0.76 | 1 | 0.25 |
+| round2 | 3.92 | 0.80 | 1 | 0.10 | 1 | 0.25 |
+
+A one-point update in round one started a 100 ms CSS transition. The trace recorded seven Paint, seven PrePaint and seven Layerize events, compared with two, one and one at baseline. Style ran six times. Layout ran once in all three revisions. DOM construction and comparison also added synchronous work inside poll. Source inspection confirms the renderer does no geometry reads or JavaScript frame loop. The steady-stream comparison above excludes the frame sampler used in round one and should be compared within its own table.
+
+Round two still writes the reported scale and percentage on every change. Within the same severity band, changes under two percentage points settle immediately. Larger changes and every band crossing retain the original transition. The isolated trace returns to two paints, one prepaint and one layerization. The longer replay also exposed a small footer shift when turns gained a digit. Reserving space for the turns label eliminated it in this fixture.
+
+Run `node research/motion/stream.cjs` for the rotating trials and `node research/motion/replay.cjs --round2` for the interaction timings and updated videos. The raw stream measurements and isolated trace aggregates are in `stream.json`.
+
+The final interaction replay settled in a median of 136 ms for insertion, 108 ms for a large bar change, 117 ms for crossing into critical and 100 ms for going offline. Its measured layout shift was 0.00000.

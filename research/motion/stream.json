@@ -1,0 +1,465 @@
+{
+  "profile": {
+    "before": {
+      "long": 0,
+      "shift": 0,
+      "pollMs": 0.20000000298023224,
+      "TaskDuration": 4.936,
+      "LayoutDuration": 0.384,
+      "RecalcStyleDuration": 0.244,
+      "ScriptDuration": 0.013,
+      "LayoutCount": 1,
+      "RecalcStyleCount": 1,
+      "trace": {
+        "Paint": {
+          "count": 2,
+          "ms": 0.258
+        },
+        "PrePaint": {
+          "count": 1,
+          "ms": 0.116
+        },
+        "UpdateLayerTree": {
+          "count": 0,
+          "ms": 0
+        },
+        "Layerize": {
+          "count": 1,
+          "ms": 0.064
+        },
+        "Commit": {
+          "count": 0,
+          "ms": 0
+        },
+        "UpdateLayoutTree": {
+          "count": 1,
+          "ms": 0.244
+        },
+        "Layout": {
+          "count": 1,
+          "ms": 0.373
+        }
+      }
+    },
+    "round1": {
+      "long": 0,
+      "shift": 0,
+      "pollMs": 0.7000000029802322,
+      "TaskDuration": 9.366,
+      "LayoutDuration": 0.248,
+      "RecalcStyleDuration": 0.757,
+      "ScriptDuration": 0.008,
+      "LayoutCount": 1,
+      "RecalcStyleCount": 6,
+      "trace": {
+        "Paint": {
+          "count": 7,
+          "ms": 0.704
+        },
+        "PrePaint": {
+          "count": 7,
+          "ms": 0.6609999999999999
+        },
+        "UpdateLayerTree": {
+          "count": 0,
+          "ms": 0
+        },
+        "Layerize": {
+          "count": 7,
+          "ms": 0.366
+        },
+        "Commit": {
+          "count": 0,
+          "ms": 0
+        },
+        "UpdateLayoutTree": {
+          "count": 6,
+          "ms": 0.788
+        },
+        "Layout": {
+          "count": 1,
+          "ms": 0.236
+        }
+      }
+    },
+    "round2": {
+      "long": 0,
+      "shift": 0,
+      "pollMs": 0.800000011920929,
+      "TaskDuration": 3.921,
+      "LayoutDuration": 0.251,
+      "RecalcStyleDuration": 0.101,
+      "ScriptDuration": 0.008,
+      "LayoutCount": 1,
+      "RecalcStyleCount": 1,
+      "trace": {
+        "Paint": {
+          "count": 2,
+          "ms": 0.236
+        },
+        "PrePaint": {
+          "count": 1,
+          "ms": 0.098
+        },
+        "UpdateLayerTree": {
+          "count": 0,
+          "ms": 0
+        },
+        "Layerize": {
+          "count": 1,
+          "ms": 0.078
+        },
+        "Commit": {
+          "count": 0,
+          "ms": 0
+        },
+        "UpdateLayoutTree": {
+          "count": 1,
+          "ms": 0.102
+        },
+        "Layout": {
+          "count": 1,
+          "ms": 0.239
+        }
+      }
+    }
+  },
+  "stream": {
+    "before": [
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 26.800000056624413,
+        "TaskDuration": 124.908,
+        "LayoutDuration": 30.179000000000002,
+        "RecalcStyleDuration": 18.318,
+        "ScriptDuration": 0.897,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 26.700000032782555,
+        "TaskDuration": 132.358,
+        "LayoutDuration": 35.162,
+        "RecalcStyleDuration": 18.834,
+        "ScriptDuration": 0.9349999999999999,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 25.89999994635582,
+        "TaskDuration": 124.032,
+        "LayoutDuration": 29.943,
+        "RecalcStyleDuration": 18.362,
+        "ScriptDuration": 0.928,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 26.200000062584877,
+        "TaskDuration": 121.60499999999999,
+        "LayoutDuration": 29.297,
+        "RecalcStyleDuration": 18.263,
+        "ScriptDuration": 0.895,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 25.499999955296516,
+        "TaskDuration": 120.404,
+        "LayoutDuration": 29.008,
+        "RecalcStyleDuration": 18.16,
+        "ScriptDuration": 0.841,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 31.600000008940697,
+        "TaskDuration": 138.397,
+        "LayoutDuration": 34.702,
+        "RecalcStyleDuration": 20.995,
+        "ScriptDuration": 0.959,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 26.100000143051147,
+        "TaskDuration": 121.54599999999999,
+        "LayoutDuration": 28.742,
+        "RecalcStyleDuration": 18.329,
+        "ScriptDuration": 1.098,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 30.200000032782555,
+        "TaskDuration": 157.981,
+        "LayoutDuration": 40.735,
+        "RecalcStyleDuration": 22.12,
+        "ScriptDuration": 1.358,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 27.10000005364418,
+        "TaskDuration": 140.399,
+        "LayoutDuration": 35.931,
+        "RecalcStyleDuration": 20.48,
+        "ScriptDuration": 1.035,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 26.30000001192093,
+        "TaskDuration": 121.475,
+        "LayoutDuration": 28.476000000000003,
+        "RecalcStyleDuration": 17.87,
+        "ScriptDuration": 0.873,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      }
+    ],
+    "round1": [
+      {
+        "long": 0,
+        "shift": 0.000048953325320512815,
+        "pollMs": 33.90000009536743,
+        "TaskDuration": 314.898,
+        "LayoutDuration": 20.244000000000003,
+        "RecalcStyleDuration": 48.199,
+        "ScriptDuration": 1.163,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 329
+      },
+      {
+        "long": 0,
+        "shift": 0.000048953325320512815,
+        "pollMs": 31.200000002980232,
+        "TaskDuration": 314.041,
+        "LayoutDuration": 19.441,
+        "RecalcStyleDuration": 49.117000000000004,
+        "ScriptDuration": 1.168,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 339
+      },
+      {
+        "long": 0,
+        "shift": 0.000048953325320512815,
+        "pollMs": 32.79999999701977,
+        "TaskDuration": 298.39899999999994,
+        "LayoutDuration": 19.257,
+        "RecalcStyleDuration": 46.048,
+        "ScriptDuration": 1.216,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 338
+      },
+      {
+        "long": 0,
+        "shift": 0.000048953325320512815,
+        "pollMs": 29.900000125169754,
+        "TaskDuration": 287.39400000000006,
+        "LayoutDuration": 18.201999999999998,
+        "RecalcStyleDuration": 44.504000000000005,
+        "ScriptDuration": 1.2730000000000001,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 335
+      },
+      {
+        "long": 0,
+        "shift": 0.000048953325320512815,
+        "pollMs": 30.099999994039536,
+        "TaskDuration": 287.034,
+        "LayoutDuration": 17.753999999999998,
+        "RecalcStyleDuration": 44.544,
+        "ScriptDuration": 1.161,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 336
+      },
+      {
+        "long": 0,
+        "shift": 0.000048953325320512815,
+        "pollMs": 34.79999993741512,
+        "TaskDuration": 332.708,
+        "LayoutDuration": 21.215,
+        "RecalcStyleDuration": 53.015,
+        "ScriptDuration": 1.2149999999999999,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 340
+      },
+      {
+        "long": 0,
+        "shift": 0.000048953325320512815,
+        "pollMs": 36.69999994337559,
+        "TaskDuration": 355.59399999999994,
+        "LayoutDuration": 24.332,
+        "RecalcStyleDuration": 56.75,
+        "ScriptDuration": 1.245,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 339
+      },
+      {
+        "long": 0,
+        "shift": 0.000048953325320512815,
+        "pollMs": 33.999999940395355,
+        "TaskDuration": 323.513,
+        "LayoutDuration": 20.704,
+        "RecalcStyleDuration": 50.035000000000004,
+        "ScriptDuration": 1.529,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 333
+      },
+      {
+        "long": 0,
+        "shift": 0.000048953325320512815,
+        "pollMs": 32.400000005960464,
+        "TaskDuration": 317.82899999999995,
+        "LayoutDuration": 21.005,
+        "RecalcStyleDuration": 52.005,
+        "ScriptDuration": 1.2750000000000001,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 337
+      },
+      {
+        "long": 0,
+        "shift": 0.000048953325320512815,
+        "pollMs": 33.599999994039536,
+        "TaskDuration": 334.36,
+        "LayoutDuration": 22.182,
+        "RecalcStyleDuration": 55.618,
+        "ScriptDuration": 1.4989999999999999,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 342
+      }
+    ],
+    "round2": [
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 33.39999993145466,
+        "TaskDuration": 100.203,
+        "LayoutDuration": 16.814,
+        "RecalcStyleDuration": 6.24,
+        "ScriptDuration": 1.089,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 35.70000001788139,
+        "TaskDuration": 103.64800000000001,
+        "LayoutDuration": 17.076,
+        "RecalcStyleDuration": 6.698,
+        "ScriptDuration": 1.1800000000000002,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 33.8999999910593,
+        "TaskDuration": 107.56599999999999,
+        "LayoutDuration": 18.872,
+        "RecalcStyleDuration": 6.97,
+        "ScriptDuration": 1.012,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 33.79999993741512,
+        "TaskDuration": 103.772,
+        "LayoutDuration": 18.14,
+        "RecalcStyleDuration": 6.931,
+        "ScriptDuration": 0.9470000000000001,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 31.80000004172325,
+        "TaskDuration": 95.971,
+        "LayoutDuration": 16.137999999999998,
+        "RecalcStyleDuration": 6.298,
+        "ScriptDuration": 0.923,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 36.400000005960464,
+        "TaskDuration": 106.33200000000001,
+        "LayoutDuration": 17.706,
+        "RecalcStyleDuration": 6.759,
+        "ScriptDuration": 1.209,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 37.79999989271164,
+        "TaskDuration": 116.27699999999999,
+        "LayoutDuration": 20.451,
+        "RecalcStyleDuration": 7.723,
+        "ScriptDuration": 1.054,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 44.200000032782555,
+        "TaskDuration": 149.013,
+        "LayoutDuration": 27.769,
+        "RecalcStyleDuration": 8.17,
+        "ScriptDuration": 1.38,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 38.300000101327896,
+        "TaskDuration": 118.741,
+        "LayoutDuration": 20.424,
+        "RecalcStyleDuration": 7.684,
+        "ScriptDuration": 1.008,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      },
+      {
+        "long": 0,
+        "shift": 0,
+        "pollMs": 35.500000059604645,
+        "TaskDuration": 114.893,
+        "LayoutDuration": 20.534,
+        "RecalcStyleDuration": 7.535,
+        "ScriptDuration": 1.098,
+        "LayoutCount": 60,
+        "RecalcStyleCount": 60
+      }
+    ]
+  }
+}
