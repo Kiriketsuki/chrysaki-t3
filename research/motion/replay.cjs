@@ -7,13 +7,17 @@ const out = 'research/motion';
 const templates = fs.readdirSync(dir + '/icons').map(file =>
   '<template id="icon-' + file.slice(0,-4) + '">' + fs.readFileSync(dir + '/icons/' + file) + '</template>').join('');
 
+const roundTwo = process.argv.includes("--round2");
+
 async function run(browser, variant, record) {
+  const artifact = roundTwo ? "round2-" + variant : variant;
   const context = await browser.newContext({viewport:{width:520,height:360},
     reducedMotion: variant === 'reduced' ? 'reduce' : 'no-preference',
     recordVideo: record ? {dir:out,size:{width:520,height:360}} : undefined});
   try {
     const page = await context.newPage();
-    let html = variant === 'before' ? execFileSync('git',['show','7569819:' + dir + '/index.html'],{encoding:'utf8'}) :
+    const revision = variant === 'before' ? '7569819' : roundTwo ? null : '11df1c3';
+    const html = revision ? execFileSync('git',['show',revision + ':' + dir + '/index.html'],{encoding:'utf8'}) :
       fs.readFileSync(dir + '/index.html','utf8');
     await page.addInitScript(record => {
       window.setInterval = () => 0;
@@ -93,19 +97,19 @@ async function run(browser, variant, record) {
       });
       result.stream.cpuMs=((await cpu())-steadyStart)*1000;
     }
-    if(!record) fs.writeFileSync(out+'/'+variant+'.json',JSON.stringify(result,null,2)+'\n');
+    if(!record) fs.writeFileSync(out+'/'+artifact+'.json',JSON.stringify(result,null,2)+'\n');
     if(record){
       await page.locator('h1 .icon').hover();
       await page.waitForTimeout(450);
     }
-    if(record){const video=page.video(); await page.close(); fs.renameSync(await video.path(),out+'/'+variant+'.webm');}
+    if(record){const video=page.video(); await page.close(); fs.renameSync(await video.path(),out+'/'+artifact+'.webm');}
   } finally {await context.close();}
 }
 
 (async()=>{
   const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--renderer-process-limit=2']});
   try {
-    for(const mode of ['before','after','long','reduced']) await run(browser,mode,false);
-    for(const mode of ['before','after','reduced']) await run(browser,mode,true);
+    for(const mode of (roundTwo ? ['after','reduced'] : ['before','after','long','reduced'])) await run(browser,mode,false);
+    for(const mode of (roundTwo ? ['after','reduced'] : ['before','after','reduced'])) await run(browser,mode,true);
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1});
