@@ -96,6 +96,11 @@ def list_sessions(data_dir: Path) -> list[dict]:
 
 
 def make_handler(data_dir: Path, port: int):
+    # Embed trusted, bundled SVGs so polling never requests individual icons.
+    templates = b"".join(
+        f'<template id="icon-{icon.stem}">'.encode() + icon.read_bytes() + b"</template>"
+        for icon in sorted((HERE / "icons").glob("*.svg"))
+    )
     allowed_hosts = {f"{HOST}:{port}", f"localhost:{port}"}
 
     class Handler(BaseHTTPRequestHandler):
@@ -123,7 +128,7 @@ def make_handler(data_dir: Path, port: int):
             path = urlsplit(self.path).path
             try:
                 if path == "/":
-                    page = (HERE / "index.html").read_bytes()
+                    page = (HERE / "index.html").read_bytes().replace(b"<!-- bundled icons -->", templates)
                     self.send_body(200, "text/html; charset=utf-8", page)
                 elif path == "/api/sessions":
                     payload = {"now": int(time.time() * 1000), "sessions": list_sessions(data_dir)}
