@@ -12,3 +12,5 @@ patches/
 .playwright-mcp/
 # The combined preview page goes stale between theme rounds.
 themes/preview.html
+# Scratch output of the Padoru art scripts.
+art/padoru/build/
