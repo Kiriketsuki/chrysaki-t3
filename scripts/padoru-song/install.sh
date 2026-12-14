@@ -43,7 +43,8 @@ After=pipewire.service pipewire-pulse.service
 [Service]
 ExecStart=$DATA_DIR/padoru-song.sh watch
 Environment=PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
-Restart=on-failure
+# The watcher exits 0 when tail stops, so restart on any exit.
+Restart=always
 RestartSec=5
 
 [Install]

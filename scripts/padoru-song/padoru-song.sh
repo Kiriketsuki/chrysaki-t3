@@ -19,6 +19,8 @@
 #   PADORU_SONG_COOLDOWN  Seconds after the song ends before it can play again. Default: 10
 #   PADORU_SONG_THEME     Theme id that turns the sound on. Default: chrysaki-padoru
 #   PADORU_SONG_OFF       Set to 1 to switch the sound off.
+#   PADORU_SONG_CLIENT_STORAGE  LevelDB folder of the desktop app localStorage.
+#                         Default: ~/.config/t3code-v2/Local Storage/leveldb
 #   T3CODE_HOME           T3 Code data folder. Default: ~/.t3
 #
 # Off switch: the file $CONFIG_DIR/off. Create it to stop the sound, delete it
@@ -39,6 +41,8 @@ OFF_FILE="$CONFIG_DIR/off"
 THEME_CACHE="$STATE_DIR/theme"
 PID_FILE="$STATE_DIR/player.pid"
 ENDED_FILE="$STATE_DIR/ended"
+LOCK_FILE="$STATE_DIR/play.lock"
+CLIENT_STORAGE="${PADORU_SONG_CLIENT_STORAGE:-${XDG_CONFIG_HOME:-$HOME/.config}/t3code-v2/Local Storage/leveldb}"
 THEME_TTL=60
 # A span older than this is a replay of an old line, for example after the
 # trace file rotates. The watcher ignores it.
@@ -66,6 +70,28 @@ active_theme() {
   mkdir -p "$STATE_DIR"
   printf '%s' "$id" > "$THEME_CACHE"
   printf '%s' "$id"
+}
+
+# Prints the theme that the desktop app shows. The environment theme is only a
+# default: each client keeps its own choice in the localStorage key
+# t3code:theme-halves:v1, for example {"dark":"chrysaki-night-glass"}.
+# Chromium keeps localStorage in LevelDB. The .log file holds the newest writes,
+# and a table with a higher number is newer than one with a lower number. The
+# first match in that order is the current value. Prints nothing if no file
+# holds the key.
+client_theme() {
+  local f value
+  [[ -d "$CLIENT_STORAGE" ]] || return
+  while IFS= read -r f; do
+    value=$(strings -n 8 "$f" 2>/dev/null | grep -A1 -F 't3code:theme-halves:v1' \
+      | sed -n 's/.*"dark":"\([^"]*\)".*/\1/p' | tail -n1)
+    if [[ -n "$value" ]]; then
+      printf '%s' "$value"
+      return
+    fi
+  done < <(ls -1 "$CLIENT_STORAGE"/*.log "$CLIENT_STORAGE"/*.ldb 2>/dev/null \
+    | awk -F/ '{n=$NF; sub(/\..*/, "", n); print (($NF ~ /\.log$/) ? 1 : 0), n, $0}' \
+    | sort -k1,1nr -k2,2nr | cut -d' ' -f3-)
 }
 
 player() {
@@ -110,11 +136,28 @@ try_play() {
   if [[ "$theme" != "$WANT_THEME" ]]; then
     log "skipped: theme is '${theme:-unknown}'"; return
   fi
+  # The environment theme is a default. Each client can show another theme, so
+  # the theme that the desktop app shows must also match. If the app storage
+  # exists but holds no readable theme, the watcher stays silent.
+  if [[ -d "$CLIENT_STORAGE" ]]; then
+    theme=$(client_theme)
+    if [[ "$theme" != "$WANT_THEME" ]]; then
+      log "skipped: app shows '${theme:-unknown}'"; return
+    fi
+  fi
   bin=$(player)
   if [[ -z "$bin" ]]; then
     log "skipped: no pw-play or paplay"; return
   fi
   mkdir -p "$STATE_DIR"
+  # The lock makes the check and the start one step. This process takes the
+  # lock before the fork, and the subshell and the player inherit it. The lock
+  # ends only when the song ends, so a second turn start cannot play a copy.
+  exec 9>"$LOCK_FILE"
+  if ! flock -n 9; then
+    exec 9>&-
+    log "skipped: song still playing"; return
+  fi
   # The subshell waits for the player, then records the end time for the
   # cooldown. The pid file names the player itself, so `stop` can kill it.
   (
@@ -124,6 +167,7 @@ try_play() {
     date +%s > "$ENDED_FILE"
     rm -f "$PID_FILE"
   ) &
+  exec 9>&-
   log "played with $bin"
 }
 
@@ -164,6 +208,11 @@ status() {
   echo "song:     $SONG $([[ -f "$SONG" ]] && echo '(found)' || echo '(missing)')"
   echo "player:   $(player)${pid:+, playing now as pid $pid}"
   echo "theme:    $(active_theme) (sound plays with $WANT_THEME)"
+  if [[ -d "$CLIENT_STORAGE" ]]; then
+    echo "app:      $(client_theme) (from $CLIENT_STORAGE)"
+  else
+    echo "app:      no desktop app storage, the environment theme decides"
+  fi
   echo "cooldown: ${COOLDOWN}s after the song ends"
   if switched_off; then
     echo "switch:   off"
