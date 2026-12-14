@@ -28,6 +28,8 @@
 
 set -u
 
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 T3_HOME="${T3CODE_HOME:-$HOME/.t3}"
 TRACE="$T3_HOME/userdata/logs/server.trace.ndjson"
 SETTINGS="$T3_HOME/userdata/settings.json"
@@ -73,25 +75,11 @@ active_theme() {
 }
 
 # Prints the theme that the desktop app shows. The environment theme is only a
-# default: each client keeps its own choice in the localStorage key
-# t3code:theme-halves:v1, for example {"dark":"chrysaki-night-glass"}.
-# Chromium keeps localStorage in LevelDB. The .log file holds the newest writes,
-# and a table with a higher number is newer than one with a lower number. The
-# first match in that order is the current value. Prints nothing if no file
-# holds the key.
+# default: each client keeps its own choice in localStorage. app-theme.py reads
+# the LevelDB files of that storage and prints nothing when it cannot decide.
 client_theme() {
-  local f value
   [[ -d "$CLIENT_STORAGE" ]] || return
-  while IFS= read -r f; do
-    value=$(strings -n 8 "$f" 2>/dev/null | grep -A1 -F 't3code:theme-halves:v1' \
-      | sed -n 's/.*"dark":"\([^"]*\)".*/\1/p' | tail -n1)
-    if [[ -n "$value" ]]; then
-      printf '%s' "$value"
-      return
-    fi
-  done < <(ls -1 "$CLIENT_STORAGE"/*.log "$CLIENT_STORAGE"/*.ldb 2>/dev/null \
-    | awk -F/ '{n=$NF; sub(/\..*/, "", n); print (($NF ~ /\.log$/) ? 1 : 0), n, $0}' \
-    | sort -k1,1nr -k2,2nr | cut -d' ' -f3-)
+  python3 -I "$HERE/app-theme.py" "$CLIENT_STORAGE" 2>/dev/null
 }
 
 player() {
@@ -157,6 +145,13 @@ try_play() {
   if ! flock -n 9; then
     exec 9>&-
     log "skipped: song still playing"; return
+  fi
+  # Another process can end a song between the first cooldown check and the
+  # lock, so check the cooldown again while this process holds the lock.
+  ended=$(cat "$ENDED_FILE" 2>/dev/null || echo 0)
+  if (( $(date +%s) - ended < COOLDOWN )); then
+    exec 9>&-
+    log "skipped: cooldown"; return
   fi
   # The subshell waits for the player, then records the end time for the
   # cooldown. The pid file names the player itself, so `stop` can kill it.

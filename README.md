@@ -87,7 +87,7 @@ The script copies the watcher and the song to `~/.local/share/chrysaki-t3/padoru
 
 | Rule | Behaviour |
 |:---|:---|
-| Theme | Plays only while both themes are `chrysaki-padoru`: the environment theme from `t3 theme show`, and the theme that the desktop app shows. The app keeps its own theme in the localStorage key `t3code:theme-halves:v1`, in `~/.config/t3code-v2/Local Storage/leveldb`. If that folder holds no readable theme, the service stays silent. If the folder does not exist, the environment theme decides. The service caches the environment theme for 60 s, and drops the cache when T3 Code changes its settings file |
+| Theme | Plays only while both themes are `chrysaki-padoru`: the environment theme from `t3 theme show`, and the theme that the desktop app shows. The app keeps its own theme in localStorage, in `~/.config/t3code-v2/Local Storage/leveldb`, under the key `t3code:theme` or the older `t3code:theme-halves:v1`. `app-theme.py` reads the LevelDB records of both keys and takes the newest write. A delete removes that key. If the reader cannot decide, the service stays silent. If the folder does not exist, the environment theme decides. The service caches the environment theme for 60 s, and drops the cache when T3 Code changes its settings file |
 | Overlap | A turn start never restarts the song. While the song plays, turn starts do nothing. After it ends, the next turn start plays it again |
 | Cooldown | 10 s after the song ends. Set `PADORU_SONG_COOLDOWN` in the unit to change it |
 | Stop | `~/.local/share/chrysaki-t3/padoru-song/padoru-song.sh stop` stops the song that plays now |
