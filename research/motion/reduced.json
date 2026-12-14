@@ -1,0 +1,251 @@
+{
+  "samples": [
+    {
+      "kind": "insert",
+      "first": 3.7999999970197678,
+      "settled": 3.7999999970197678,
+      "frames": 1
+    },
+    {
+      "kind": "bar",
+      "first": 16.799999997019768,
+      "settled": 16.799999997019768,
+      "frames": 1
+    },
+    {
+      "kind": "threshold",
+      "first": 16.799999997019768,
+      "settled": 16.799999997019768,
+      "frames": 1
+    },
+    {
+      "kind": "status",
+      "first": 17.5,
+      "settled": 17.599999994039536,
+      "frames": 1
+    },
+    {
+      "kind": "insert",
+      "first": 2,
+      "settled": 2,
+      "frames": 1
+    },
+    {
+      "kind": "bar",
+      "first": 16.799999997019768,
+      "settled": 16.799999997019768,
+      "frames": 1
+    },
+    {
+      "kind": "threshold",
+      "first": 16.5,
+      "settled": 16.5,
+      "frames": 1
+    },
+    {
+      "kind": "status",
+      "first": 16.5,
+      "settled": 16.5,
+      "frames": 1
+    },
+    {
+      "kind": "insert",
+      "first": 2.2999999970197678,
+      "settled": 2.2999999970197678,
+      "frames": 1
+    },
+    {
+      "kind": "bar",
+      "first": 16.799999997019768,
+      "settled": 16.799999997019768,
+      "frames": 1
+    },
+    {
+      "kind": "threshold",
+      "first": 17.399999991059303,
+      "settled": 17.399999991059303,
+      "frames": 1
+    },
+    {
+      "kind": "status",
+      "first": 15.299999997019768,
+      "settled": 15.299999997019768,
+      "frames": 1
+    },
+    {
+      "kind": "insert",
+      "first": 2.7999999970197678,
+      "settled": 2.7999999970197678,
+      "frames": 1
+    },
+    {
+      "kind": "bar",
+      "first": 16.700000002980232,
+      "settled": 16.700000002980232,
+      "frames": 1
+    },
+    {
+      "kind": "threshold",
+      "first": 16.700000002980232,
+      "settled": 16.700000002980232,
+      "frames": 1
+    },
+    {
+      "kind": "status",
+      "first": 16.700000002980232,
+      "settled": 16.700000002980232,
+      "frames": 1
+    },
+    {
+      "kind": "insert",
+      "first": 2.5,
+      "settled": 2.5,
+      "frames": 1
+    },
+    {
+      "kind": "bar",
+      "first": 16.700000002980232,
+      "settled": 16.700000002980232,
+      "frames": 1
+    },
+    {
+      "kind": "threshold",
+      "first": 16.69999998807907,
+      "settled": 16.69999998807907,
+      "frames": 1
+    },
+    {
+      "kind": "status",
+      "first": 16.599999994039536,
+      "settled": 16.599999994039536,
+      "frames": 1
+    },
+    {
+      "kind": "insert",
+      "first": 2.3999999910593033,
+      "settled": 2.3999999910593033,
+      "frames": 1
+    },
+    {
+      "kind": "bar",
+      "first": 16.5,
+      "settled": 16.5,
+      "frames": 1
+    },
+    {
+      "kind": "threshold",
+      "first": 16.5,
+      "settled": 16.5,
+      "frames": 1
+    },
+    {
+      "kind": "status",
+      "first": 16.700000002980232,
+      "settled": 16.700000002980232,
+      "frames": 1
+    },
+    {
+      "kind": "insert",
+      "first": 2.5999999940395355,
+      "settled": 2.5999999940395355,
+      "frames": 1
+    },
+    {
+      "kind": "bar",
+      "first": 16.599999994039536,
+      "settled": 16.599999994039536,
+      "frames": 1
+    },
+    {
+      "kind": "threshold",
+      "first": 16.599999994039536,
+      "settled": 16.599999994039536,
+      "frames": 1
+    },
+    {
+      "kind": "status",
+      "first": 16.400000005960464,
+      "settled": 16.400000005960464,
+      "frames": 1
+    },
+    {
+      "kind": "insert",
+      "first": 2.6000000089406967,
+      "settled": 2.7000000029802322,
+      "frames": 1
+    },
+    {
+      "kind": "bar",
+      "first": 16.69999998807907,
+      "settled": 16.69999998807907,
+      "frames": 1
+    },
+    {
+      "kind": "threshold",
+      "first": 16.5,
+      "settled": 16.5,
+      "frames": 1
+    },
+    {
+      "kind": "status",
+      "first": 16.80000001192093,
+      "settled": 16.80000001192093,
+      "frames": 1
+    },
+    {
+      "kind": "insert",
+      "first": 2.2999999970197678,
+      "settled": 2.3999999910593033,
+      "frames": 1
+    },
+    {
+      "kind": "bar",
+      "first": 16.30000001192093,
+      "settled": 16.30000001192093,
+      "frames": 1
+    },
+    {
+      "kind": "threshold",
+      "first": 16.5,
+      "settled": 16.599999994039536,
+      "frames": 1
+    },
+    {
+      "kind": "status",
+      "first": 16.599999994039536,
+      "settled": 16.599999994039536,
+      "frames": 1
+    },
+    {
+      "kind": "insert",
+      "first": 2.5,
+      "settled": 2.5,
+      "frames": 1
+    },
+    {
+      "kind": "bar",
+      "first": 16.399999991059303,
+      "settled": 16.399999991059303,
+      "frames": 1
+    },
+    {
+      "kind": "threshold",
+      "first": 16.69999998807907,
+      "settled": 16.69999998807907,
+      "frames": 1
+    },
+    {
+      "kind": "status",
+      "first": 16.600000008940697,
+      "settled": 16.600000008940697,
+      "frames": 1
+    }
+  ],
+  "shift": 0,
+  "cpuMs": 110.472,
+  "stream": {
+    "frames": 273,
+    "elapsed": 4529.20000000298,
+    "cpuMs": 145.60999999999999
+  }
+}
