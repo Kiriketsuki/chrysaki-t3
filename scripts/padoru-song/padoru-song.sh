@@ -18,6 +18,9 @@
 #   PADORU_SONG_FILE      Audio file. Default: $DATA_DIR/padoru-song.ogg
 #   PADORU_SONG_COOLDOWN  Seconds after the song ends before it can play again. Default: 10
 #   PADORU_SONG_THEME     Theme id that turns the sound on. Default: chrysaki-padoru
+#                         Only the theme that the desktop app shows decides. If
+#                         the app storage is missing or unreadable, the sound
+#                         stays silent.
 #   PADORU_SONG_OFF       Set to 1 to switch the sound off.
 #   PADORU_SONG_CLIENT_STORAGE  LevelDB folder of the desktop app localStorage.
 #                         Default: ~/.config/t3code-v2/Local Storage/leveldb
@@ -32,7 +35,6 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 T3_HOME="${T3CODE_HOME:-$HOME/.t3}"
 TRACE="$T3_HOME/userdata/logs/server.trace.ndjson"
-SETTINGS="$T3_HOME/userdata/settings.json"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/chrysaki-t3/padoru-song"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/chrysaki-t3/padoru-song"
 STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/chrysaki-t3-padoru-song"
@@ -40,12 +42,10 @@ SONG="${PADORU_SONG_FILE:-$DATA_DIR/padoru-song.ogg}"
 COOLDOWN="${PADORU_SONG_COOLDOWN:-10}"
 WANT_THEME="${PADORU_SONG_THEME:-chrysaki-padoru}"
 OFF_FILE="$CONFIG_DIR/off"
-THEME_CACHE="$STATE_DIR/theme"
 PID_FILE="$STATE_DIR/player.pid"
 ENDED_FILE="$STATE_DIR/ended"
 LOCK_FILE="$STATE_DIR/play.lock"
 CLIENT_STORAGE="${PADORU_SONG_CLIENT_STORAGE:-${XDG_CONFIG_HOME:-$HOME/.config}/t3code-v2/Local Storage/leveldb}"
-THEME_TTL=60
 # A span older than this is a replay of an old line, for example after the
 # trace file rotates. The watcher ignores it.
 MAX_AGE_S=15
@@ -53,30 +53,10 @@ SPAN='"name":"ProviderTurnAnalytics.runStarted"'
 
 log() { printf 'padoru-song: %s\n' "$*"; }
 
-# Prints the active theme id. Caches it for THEME_TTL seconds, because
-# `t3 theme show` takes about half a second. A change to the settings file
-# also ends the cache, because `t3 theme set` writes the theme there.
-active_theme() {
-  local now age
-  now=$(date +%s)
-  if [[ -f "$THEME_CACHE" && ! "$SETTINGS" -nt "$THEME_CACHE" ]]; then
-    age=$(( now - $(stat -c %Y "$THEME_CACHE") ))
-    if (( age < THEME_TTL )); then
-      cat "$THEME_CACHE"
-      return
-    fi
-  fi
-  local out id
-  out=$(timeout 5 t3 theme show 2>/dev/null) || { echo ""; return; }
-  id=$(printf '%s\n' "$out" | sed -n 's/^Environment theme: "\([^"]*\)".*/\1/p' | head -n1)
-  mkdir -p "$STATE_DIR"
-  printf '%s' "$id" > "$THEME_CACHE"
-  printf '%s' "$id"
-}
-
-# Prints the theme that the desktop app shows. The environment theme is only a
-# default: each client keeps its own choice in localStorage. app-theme.py reads
-# the LevelDB files of that storage and prints nothing when it cannot decide.
+# Prints the theme that the desktop app shows. The app keeps its choice in
+# localStorage. The saved environment theme is only a default for new clients,
+# so the watcher ignores it. app-theme.py reads the LevelDB files of that
+# storage and prints nothing when it cannot decide.
 client_theme() {
   [[ -d "$CLIENT_STORAGE" ]] || return
   python3 -I "$HERE/app-theme.py" "$CLIENT_STORAGE" 2>/dev/null
@@ -99,6 +79,15 @@ playing_pid() {
   [[ "$comm" == "pw-play" || "$comm" == "paplay" ]] && echo "$pid"
 }
 
+# Prints the time when the last song ended, or 0. An empty or corrupt file
+# counts as 0, so a bad file cannot break the cooldown arithmetic.
+ended_at() {
+  local value
+  value=$(cat "$ENDED_FILE" 2>/dev/null)
+  [[ "$value" =~ ^[0-9]+$ ]] || value=0
+  echo "$value"
+}
+
 switched_off() {
   [[ "${PADORU_SONG_OFF:-0}" == "1" || -e "$OFF_FILE" ]]
 }
@@ -116,22 +105,15 @@ try_play() {
     log "skipped: song still playing"; return
   fi
   now=$(date +%s)
-  ended=$(cat "$ENDED_FILE" 2>/dev/null || echo 0)
+  ended=$(ended_at)
   if (( now - ended < COOLDOWN )); then
     log "skipped: cooldown ($(( COOLDOWN - (now - ended) ))s left)"; return
   fi
-  theme=$(active_theme)
+  # Only the app theme decides. A missing or unreadable app storage prints
+  # nothing, so the watcher stays silent.
+  theme=$(client_theme)
   if [[ "$theme" != "$WANT_THEME" ]]; then
-    log "skipped: theme is '${theme:-unknown}'"; return
-  fi
-  # The environment theme is a default. Each client can show another theme, so
-  # the theme that the desktop app shows must also match. If the app storage
-  # exists but holds no readable theme, the watcher stays silent.
-  if [[ -d "$CLIENT_STORAGE" ]]; then
-    theme=$(client_theme)
-    if [[ "$theme" != "$WANT_THEME" ]]; then
-      log "skipped: app shows '${theme:-unknown}'"; return
-    fi
+    log "skipped: app shows '${theme:-unknown}'"; return
   fi
   bin=$(player)
   if [[ -z "$bin" ]]; then
@@ -148,7 +130,7 @@ try_play() {
   fi
   # Another process can end a song between the first cooldown check and the
   # lock, so check the cooldown again while this process holds the lock.
-  ended=$(cat "$ENDED_FILE" 2>/dev/null || echo 0)
+  ended=$(ended_at)
   if (( $(date +%s) - ended < COOLDOWN )); then
     exec 9>&-
     log "skipped: cooldown"; return
@@ -197,17 +179,18 @@ watch() {
 }
 
 status() {
-  local pid
+  local pid app
   pid=$(playing_pid)
   echo "trace:    $TRACE $([[ -f "$TRACE" ]] && echo '(found)' || echo '(missing)')"
   echo "song:     $SONG $([[ -f "$SONG" ]] && echo '(found)' || echo '(missing)')"
   echo "player:   $(player)${pid:+, playing now as pid $pid}"
-  echo "theme:    $(active_theme) (sound plays with $WANT_THEME)"
   if [[ -d "$CLIENT_STORAGE" ]]; then
-    echo "app:      $(client_theme) (from $CLIENT_STORAGE)"
+    app=$(client_theme)
+    echo "app:      ${app:-unreadable, so the sound stays silent} (from $CLIENT_STORAGE)"
   else
-    echo "app:      no desktop app storage, the environment theme decides"
+    echo "app:      no app storage at $CLIENT_STORAGE, so the sound stays silent"
   fi
+  echo "theme:    the sound plays while the app shows $WANT_THEME"
   echo "cooldown: ${COOLDOWN}s after the song ends"
   if switched_off; then
     echo "switch:   off"
