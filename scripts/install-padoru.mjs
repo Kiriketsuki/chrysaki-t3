@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const THEME_ID = "chrysaki-padoru";
-const SOURCE_JSON = path.join(ROOT, "themes", `${THEME_ID}.json`);
+const SOURCE_JSON = path.join(ROOT, "art", "padoru", `${THEME_ID}.template.json`);
 const SCENE = path.join(ROOT, "themes", `${THEME_ID}.webp`);
 const LOCAL_DIR = path.join(ROOT, "local-art", "padoru");
 const CANDIDATES = [

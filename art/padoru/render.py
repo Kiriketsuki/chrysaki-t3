@@ -3,7 +3,7 @@
 
 Commands:
   scene             Draw scene.svg and render it to themes/chrysaki-padoru.webp.
-  theme             Build themes/chrysaki-padoru.json from chrysaki-padoru.css and
+  theme             Build art/padoru/chrysaki-padoru.template.json from chrysaki-padoru.css and
                     the palette below. The JSON holds a marker, not the Padoru image.
   prepare SOURCE    Cut the Padoru image out of its background and shrink it to
                     local-art/padoru/padoru.webp, for the install script.
@@ -39,7 +39,7 @@ PADORU_WEBP = LOCAL_DIR / "padoru.webp"
 PADORU_HEIGHT = 200
 SCENE_QUALITY = 86
 SIZE_CAP = 4 * 1024 * 1024
-THEME_JSON = ROOT / "themes" / "chrysaki-padoru.json"
+THEME_JSON = ROOT / "art" / "padoru" / "chrysaki-padoru.template.json"
 CSS_SOURCE = HERE / "chrysaki-padoru.css"
 # The install script needs room for the Padoru data URL, which is near 17,000 characters.
 CSS_BUDGET = 70_000

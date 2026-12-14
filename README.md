@@ -10,7 +10,7 @@ T3 Code draws nothing that a Claude Code mod sends: no pane, no band, no toast a
 | [`themes/chrysaki-contour.json`](themes/chrysaki-contour.json) | A sea chart behind the chat, with sharks, boats and a sea serpent that move, and a chart that reacts to a press and to a hover |
 | [`themes/chrysaki-forge.json`](themes/chrysaki-forge.json) | A smithy in colour ASCII cell art: a hearth, a smith and a molten seam |
 | [`themes/chrysaki-night-glass.json`](themes/chrysaki-night-glass.json) | An observatory under an animated night sky: a galaxy, a moon and a comet in soft voxel splats, an orrery sidebar and a star chart composer. The sky is the file `chrysaki-night-glass.webp` beside the theme |
-| [`themes/chrysaki-padoru.json`](themes/chrysaki-padoru.json) | A winter night in navy, Santa red, gold and snow white: a cabin, a tree, falling snow and twinkling stars. Padoru sways on the composer and runs along it while an agent works. The Padoru image is not in this repo. See [Padoru](#padoru) |
+| [`chrysaki-padoru`](art/padoru/chrysaki-padoru.template.json) | A winter night in navy, Santa red, gold and snow white: a cabin, a tree, falling snow and twinkling stars. Padoru sways on the composer and runs along it while an agent works. The Padoru image is not in this repo. See [Padoru](#padoru) |
 | [`t3.json`](t3.json) | Project scripts that install a theme and change the app to it |
 | [`mods/chrysaki-t3-stats`](mods/chrysaki-t3-stats/) | Writes the stats of each session to a file and serves one page with all sessions. The page replaces the statusline |
 
@@ -55,9 +55,9 @@ This repo does not ship the Padoru image. The character is Nero Claudius from Fa
 2. If the image has a flat background, cut it out with `python3 art/padoru/render.py prepare <source image>`. The command writes `local-art/padoru/padoru.webp`.
 3. Run the project script **Theme: Chrysaki Padoru**, or `node scripts/install-padoru.mjs` from a terminal.
 
-The script embeds the image in the installed copy of the theme in `~/.t3/userdata/themes/`, copies the scene `themes/chrysaki-padoru.webp` beside it, and changes the app to the theme. If the image is missing, the script stops with a message that names the folder. Do not run `t3 theme set themes/chrysaki-padoru.json`, because that copy has no image.
+The script embeds the image in the installed copy of the theme in `~/.t3/userdata/themes/`, copies the scene `themes/chrysaki-padoru.webp` beside it, and changes the app to the theme. If the image is missing, the script stops with a message that names the folder. The theme template lives at `art/padoru/chrysaki-padoru.template.json`, outside `themes/`, because it has no image and must never be published directly.
 
-The scene is drawn in code. `python3 art/padoru/render.py scene` renders it, and `python3 art/padoru/render.py theme` builds the theme file from `art/padoru/chrysaki-padoru.css`. Reduced motion stops the snow, the twinkle and Padoru.
+The scene is drawn in code. `python3 art/padoru/render.py scene` renders it, and `python3 art/padoru/render.py theme` builds the theme template from `art/padoru/chrysaki-padoru.css`. Reduced motion stops the snow, the twinkle and Padoru.
 
 Contour sets its cards in a handwriting font of Windows or macOS. Linux has none of them, so the theme uses [Comic Neue](https://comicneue.com) there. Install it to `~/.local/share/fonts/`.
 
