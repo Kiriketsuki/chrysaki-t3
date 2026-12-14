@@ -1,7 +1,7 @@
 /* Chrysaki Padoru. A winter night in navy, Santa red, gold and snow white. Padoru waits on the composer and runs while an agent works. */
 /* The repo ships no Padoru art. The install script replaces the marker below with the image from local-art/padoru/. Without it, Padoru does not show. */
 /* @@PADORU@@ */
-:root { --cp-red: #d3263b; --cp-gold: #f2c14e; --cp-snow: #f5f7fc; --cp-navy: #0b1430; --cp-ink: rgba(13, 22, 50, 0.86); }
+:root { --cp-size: 78px; --cp-red: #d3263b; --cp-gold: #f2c14e; --cp-snow: #f5f7fc; --cp-navy: #0b1430; --cp-ink: rgba(13, 22, 50, 0.86); }
 
 /* The scene is a still image. CSS draws the snow and the twinkle, so reduced motion can stop both. */
 [data-workspace-area="conversation"] {
@@ -66,9 +66,11 @@
 [data-slot="composer-host"]:focus-within { box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(242, 193, 78, 0.75), 0 0 44px -10px rgba(211, 38, 59, 0.85) !important; }
 
 /* Padoru lives on the after layer of the composer form. The layer spans the form, and the image sits at its left end. Translate moves her along the top edge. */
-[data-chat-composer-form] { position: relative; --cp-size: 78px; }
+[data-chat-composer-form] { position: relative; }
 [data-chat-composer-form]::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 6px); height: var(--cp-size); z-index: 1; pointer-events: none; background: var(--cp-padoru, none) 0 100% / auto var(--cp-size) no-repeat; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); transform-origin: calc(var(--cp-size) / 2) 100%; translate: calc(100% - var(--cp-size) - 10px) 0; animation: cp-sway 3.2s ease-in-out infinite alternate; }
 @keyframes cp-sway { from { rotate: -5deg; } to { rotate: 5deg; } }
+/* Padoru rises up to 79 px above the composer, with the bob. The timeline footer keeps its status line, such as "Working for 12s", at its top, and only 12 to 16 px of free space sit above the composer. This rule grows the last footer spacer by the Padoru height and one status line, so the status line sits above Padoru. The selector matches the app markup of 0.1.16 and 0.1.17. If the app changes it, the rule stops matching and Padoru covers the line again. */
+body:has([data-chat-composer-form]) div:has(> div[aria-hidden="true"][style*="height"]) > div[aria-hidden="true"][class="h-3 sm:h-4"]:last-child { height: calc(var(--cp-size) + 40px); }
 /* The label on the left says only what the CSS can know. */
 [data-chat-composer-form]::before { content: "✻ SILENT NIGHT"; position: absolute; top: -17px; left: 4px; pointer-events: none; font: 600 9.5px/12px ui-monospace, "JetBrains Mono", Consolas, monospace; letter-spacing: 0.16em; white-space: pre; color: rgba(245, 247, 252, 0.86); text-shadow: 0 1px 2px rgba(6, 10, 26, 0.95), 0 0 6px rgba(6, 10, 26, 0.8); }
 /* The agent-working check sits on body, because the composer is not inside the conversation area. */
@@ -80,10 +82,11 @@ body:has([data-timeline-row-kind="working"], [data-timeline-row-kind="thinking"]
 @keyframes cp-bob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
 body:has([data-timeline-row-kind="working"], [data-timeline-row-kind="thinking"], [data-timeline-row-kind="work-live"]) [data-slot="composer-host"]:not(:focus-within) { box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(242, 193, 78, 0.55), 0 0 40px -12px rgba(211, 38, 59, 0.8) !important; }
 
-/* Reduced motion stops every animation. Padoru then rests at the right end of the composer, working or idle. */
+/* Reduced motion stops every animation and the composer glow transition. Padoru then rests at the right end of the composer, working or idle. */
 @media (prefers-reduced-motion: reduce) {
   [data-workspace-area="conversation"]::before, [data-workspace-area="conversation"]::after, [data-slot="sidebar-inner"]::before, [data-thread-item] [data-sidebar-row]::before, [data-chat-composer-form]::after { animation: none !important; }
   [data-workspace-area="conversation"]::after { opacity: 0.7; }
+  [data-slot="composer-host"] { transition: none !important; }
   [data-chat-composer-form]::after { rotate: 0deg !important; scale: 1 1 !important; transform: none !important; translate: calc(100% - var(--cp-size) - 10px) 0 !important; }
 }
 

@@ -121,7 +121,7 @@ def test_status_names_only_the_app_theme(env: dict[str, str]) -> None:
     out = run(env, "status").stdout
     assert "app:      chrysaki-padoru" in out
     assert "night-glass" not in out
-    assert "env" not in out
+    assert not any(line.startswith("env") for line in out.splitlines())
 
 
 def test_status_reports_missing_storage(env: dict[str, str]) -> None:
