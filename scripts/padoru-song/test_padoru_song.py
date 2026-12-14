@@ -75,6 +75,9 @@ def test_app_padoru_plays_while_env_theme_is_night_glass(env: dict[str, str]) ->
     result = run(env)
     assert result.stdout.strip() == "padoru-song: played with pw-play"
     assert result.stderr == ""
+    # The stub records each play, so the log line matches a real player start.
+    played = Path(env["HOME"]).parent / "played"
+    assert played.read_text().strip() == env["PADORU_SONG_FILE"]
 
 
 def test_app_night_glass_stays_silent(env: dict[str, str]) -> None:

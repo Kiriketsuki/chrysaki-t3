@@ -66,7 +66,8 @@ if (typeof theme.css !== "string" || theme.css.split(MARKER).length !== 2) {
   fail(`${path.relative(ROOT, SOURCE_JSON)} must hold the marker ${MARKER} exactly once. Run python3 art/padoru/render.py theme.`);
 }
 const encoded = fs.readFileSync(image.file).toString("base64");
-const declaration = `:root { --cp-padoru: url("data:${image.mime};base64,${encoded}"); }`;
+// --cp-has-padoru tells the theme CSS that the image is present, so it makes room for her.
+const declaration = `:root { --cp-padoru: url("data:${image.mime};base64,${encoded}"); --cp-has-padoru: 1; }`;
 const css = theme.css.replace(MARKER, declaration);
 if (css.length > CSS_CAP) {
   fail(`The theme CSS with the image is ${css.length} characters. The cap is ${CSS_CAP}. Use a smaller image, for example 200 px high.`);

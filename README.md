@@ -10,7 +10,7 @@ T3 Code draws nothing that a Claude Code mod sends: no pane, no band, no toast a
 | [`themes/chrysaki-contour.json`](themes/chrysaki-contour.json) | A sea chart behind the chat, with sharks, boats and a sea serpent that move, and a chart that reacts to a press and to a hover |
 | [`themes/chrysaki-forge.json`](themes/chrysaki-forge.json) | A smithy in colour ASCII cell art: a hearth, a smith and a molten seam |
 | [`themes/chrysaki-night-glass.json`](themes/chrysaki-night-glass.json) | An observatory under an animated night sky: a galaxy, a moon and a comet in soft voxel splats, an orrery sidebar and a star chart composer. The sky is the file `chrysaki-night-glass.webp` beside the theme |
-| [`chrysaki-padoru`](art/padoru/chrysaki-padoru.template.json) | A winter night in navy, Santa red, gold and snow white: a cabin, a tree, falling snow and twinkling stars. Padoru sways on the composer and runs along it while an agent works. The Padoru image is not in this repo. See [Padoru](#padoru) |
+| [`chrysaki-padoru`](art/padoru/chrysaki-padoru.template.json) | A winter night in navy, Santa red, gold and snow white: a cabin, a tree, falling snow and twinkling stars. Padoru sways on the composer, and spins in place while an agent works. The label above the composer sings the chorus in time with the song. The Padoru image is not in this repo. See [Padoru](#padoru) |
 | [`t3.json`](t3.json) | Project scripts that install a theme and change the app to it |
 | [`mods/chrysaki-t3-stats`](mods/chrysaki-t3-stats/) | Writes the stats of each session to a file and serves one page with all sessions. The page replaces the statusline |
 
@@ -59,6 +59,8 @@ The script embeds the image in the installed copy of the theme in `~/.t3/userdat
 
 The scene is drawn in code. `python3 art/padoru/render.py scene` renders it, and `python3 art/padoru/render.py theme` builds the theme template from `art/padoru/chrysaki-padoru.css`. Reduced motion stops the snow, the twinkle and Padoru.
 
+While a turn works, the label above the composer shows the chorus lines in time with the song: "Hashire sori yo", "Kaze no you ni", "Tsukimihara wo", "Padoru padoru". The lines run on a CSS clock that starts when the working row appears, with a 0.8 s delay for the song start. CSS cannot hear the audio, so the label also sings when no song plays, for example in the cooldown or in a chat that was already working when you opened it.
+
 Contour sets its cards in a handwriting font of Windows or macOS. Linux has none of them, so the theme uses [Comic Neue](https://comicneue.com) there. Install it to `~/.local/share/fonts/`.
 
 The themes are dark only. Chrysaki has no light palette.
@@ -74,7 +76,7 @@ See the [mod README](mods/chrysaki-t3-stats/README.md) for the options and the f
 
 ### Padoru song
 
-While the desktop app shows the `chrysaki-padoru` theme, a small service plays the Padoru chorus ("hashire sori yo, kaze no you ni") when an agent turn starts. Linux only. It needs `pw-play` or `paplay`.
+While the desktop app shows the `chrysaki-padoru` theme, a small service plays the Padoru chorus ("hashire sori yo, kaze no you ni") when an agent turn starts in the chat that the app shows. Linux with Hyprland only. It needs `pw-play` or `paplay`.
 
 The trigger is the T3 Code server trace file, `~/.t3/userdata/logs/server.trace.ndjson`. The server writes one `ProviderTurnAnalytics.runStarted` span for each turn that it starts. The orchestrator writes this span, not a provider adapter, so it fires for Claude and for Codex. A Claude Code hook such as `UserPromptSubmit` would miss Codex turns.
 
@@ -88,6 +90,7 @@ The script copies the watcher and the song to `~/.local/share/chrysaki-t3/padoru
 | Rule | Behaviour |
 |:---|:---|
 | Theme | Plays only while the desktop app shows `chrysaki-padoru`. The saved environment theme from `t3 theme show` does not count, because it is only a default for new clients. The app keeps its own theme in localStorage, in `~/.config/t3code-v2/Local Storage/leveldb`, under the key `t3code:theme` or the older `t3code:theme-halves:v1`. `app-theme.py` reads the LevelDB records of both keys and takes the newest write. A delete removes that key. If the folder is missing or the reader cannot decide, the service stays silent |
+| Focus | Plays only for a turn in the chat that the desktop app shows. `focus.py` reads the thread id of the turn from the same trace, and compares the app window title, `<project> / <thread>`, with the titles in `~/.t3/userdata/statev2.sqlite`. It needs Hyprland, because it reads the window title with `hyprctl`. If the window, the title or the database is missing, the service stays silent. The title cannot tell apart two live threads with the same title in the same project, so the service stays silent for both. The screen reader window title setting changes the title format, so the service then stays silent |
 | Overlap | A turn start never restarts the song. While the song plays, turn starts do nothing. After it ends, the next turn start plays it again |
 | Cooldown | 10 s after the song ends. Set `PADORU_SONG_COOLDOWN` in the unit to change it |
 | Stop | `~/.local/share/chrysaki-t3/padoru-song/padoru-song.sh stop` stops the song that plays now |

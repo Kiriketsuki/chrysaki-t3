@@ -8,9 +8,17 @@
 # The song is long, so a turn start never restarts it. While the song plays,
 # turn starts do nothing. After the song ends, the next turn start plays it again.
 #
+# Focus: the song plays only for a turn in the chat that the desktop app shows.
+# focus.py links the turn start to its thread id through the trace, and compares
+# the app window title with the title of that thread. It needs Hyprland. If any
+# part of the check fails, the song stays silent.
+#
 # Usage:
 #   padoru-song.sh watch   Follow the trace file and play on each turn start.
-#   padoru-song.sh play    Run the same checks as one turn start, once.
+#   padoru-song.sh play [THREAD]
+#                          Run the same checks as one turn start, once. With a
+#                          thread id, the focus check also runs. Without one, it
+#                          does not, so a manual test can play from a terminal.
 #   padoru-song.sh stop    Stop the song that plays now.
 #   padoru-song.sh status  Print the settings and the result of each check.
 #
@@ -24,6 +32,9 @@
 #   PADORU_SONG_OFF       Set to 1 to switch the sound off.
 #   PADORU_SONG_CLIENT_STORAGE  LevelDB folder of the desktop app localStorage.
 #                         Default: ~/.config/t3code-v2/Local Storage/leveldb
+#   PADORU_SONG_STATE_DB  T3 Code state database, for the thread titles.
+#                         Default: $T3CODE_HOME/userdata/statev2.sqlite
+#   PADORU_SONG_WINDOW_CLASS  Window class of the desktop app. Default: com.t3tools.T3Code
 #   T3CODE_HOME           T3 Code data folder. Default: ~/.t3
 #
 # Off switch: the file $CONFIG_DIR/off. Create it to stop the sound, delete it
@@ -50,6 +61,8 @@ CLIENT_STORAGE="${PADORU_SONG_CLIENT_STORAGE:-${XDG_CONFIG_HOME:-$HOME/.config}/
 # trace file rotates. The watcher ignores it.
 MAX_AGE_S=15
 SPAN='"name":"ProviderTurnAnalytics.runStarted"'
+# An earlier span of the same trace names the thread of the turn.
+THREAD_ATTR='"orchestration_v2.thread_id"'
 
 log() { printf 'padoru-song: %s\n' "$*"; }
 
@@ -92,9 +105,10 @@ switched_off() {
   [[ "${PADORU_SONG_OFF:-0}" == "1" || -e "$OFF_FILE" ]]
 }
 
-# Runs every check for one turn start. Logs the reason when it skips.
+# Runs every check for one turn start. The optional argument is the thread id
+# of the turn, or "-" when the trace named none. Logs the reason when it skips.
 try_play() {
-  local now ended theme bin
+  local thread="${1:-}" now ended theme bin reason
   if switched_off; then
     log "skipped: switched off"; return
   fi
@@ -114,6 +128,14 @@ try_play() {
   theme=$(client_theme)
   if [[ "$theme" != "$WANT_THEME" ]]; then
     log "skipped: app shows '${theme:-unknown}'"; return
+  fi
+  # The focus check runs last of the cheap checks, because it calls hyprctl and
+  # reads the state database.
+  if [[ "$thread" == "-" ]]; then
+    log "skipped: the trace named no thread for the turn"; return
+  fi
+  if [[ -n "$thread" ]] && ! reason=$(python3 -I "$HERE/focus.py" check "$thread" 2>/dev/null); then
+    log "skipped: ${reason:-focus check failed}"; return
   fi
   bin=$(player)
   if [[ -z "$bin" ]]; then
@@ -158,28 +180,25 @@ stop() {
   log "stopped player $pid"
 }
 
-# Prints the age in seconds of the span in one trace line, or 0 if the line
-# has no start time.
-span_age() {
-  local start_ns
-  start_ns=$(printf '%s' "$1" | sed -n 's/.*"startTimeUnixNano":"\([0-9]*\)".*/\1/p')
-  [[ -z "$start_ns" ]] && { echo 0; return; }
-  echo $(( $(date +%s) - start_ns / 1000000000 ))
-}
-
 watch() {
   log "watching $TRACE"
   # -F follows the file across rotation. -n0 skips the lines that exist now.
-  tail -n0 -F "$TRACE" 2>/dev/null | grep --line-buffered -F "$SPAN" | while IFS= read -r line; do
-    if (( $(span_age "$line") > MAX_AGE_S )); then
-      continue
-    fi
-    try_play
-  done
+  # focus.py prints "<age in seconds> <thread id>" for each turn start.
+  tail -n0 -F "$TRACE" 2>/dev/null \
+    | grep --line-buffered -F -e "$SPAN" -e "$THREAD_ATTR" \
+    | python3 -u -I "$HERE/focus.py" filter \
+    | while read -r age thread; do
+      if [[ ! "$age" =~ ^[0-9]+$ ]] || (( age > MAX_AGE_S )); then
+        continue
+      fi
+      # An empty thread id would skip the focus check, which only a manual
+      # play may do. A turn start without an id stays silent.
+      try_play "${thread:--}"
+    done
 }
 
 status() {
-  local pid app
+  local pid app window
   pid=$(playing_pid)
   echo "trace:    $TRACE $([[ -f "$TRACE" ]] && echo '(found)' || echo '(missing)')"
   echo "song:     $SONG $([[ -f "$SONG" ]] && echo '(found)' || echo '(missing)')"
@@ -191,6 +210,11 @@ status() {
     echo "app:      no app storage at $CLIENT_STORAGE, so the sound stays silent"
   fi
   echo "theme:    the sound plays while the app shows $WANT_THEME"
+  if window=$(python3 -I "$HERE/focus.py" window 2>/dev/null); then
+    echo "focus:    the app shows '$window'. A turn in that chat plays the sound"
+  else
+    echo "focus:    ${window:-no app window}, so the sound stays silent"
+  fi
   echo "cooldown: ${COOLDOWN}s after the song ends"
   if switched_off; then
     echo "switch:   off"
@@ -201,8 +225,8 @@ status() {
 
 case "${1:-watch}" in
   watch) watch ;;
-  play) try_play ;;
+  play) try_play "${2:-}" ;;
   stop) stop ;;
   status) status ;;
-  *) echo "usage: $0 [watch|play|stop|status]" >&2; exit 2 ;;
+  *) echo "usage: $0 [watch|play [THREAD]|stop|status]" >&2; exit 2 ;;
 esac
