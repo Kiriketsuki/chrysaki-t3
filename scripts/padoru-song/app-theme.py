@@ -86,6 +86,10 @@ def block_entries(block):
         raise Unreadable("short block")
     restarts = struct.unpack_from("<I", block, len(block) - 4)[0]
     end = len(block) - 4 - 4 * restarts
+    # A corrupt restart count makes end negative. The loop then yields nothing,
+    # and a missing record looks like a valid answer. Fail closed instead.
+    if end < 0:
+        raise Unreadable("bad restart count")
     pos = 0
     key = b""
     while pos < end:
