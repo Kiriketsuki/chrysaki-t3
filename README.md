@@ -72,6 +72,32 @@ The themes are dark only. Chrysaki has no light palette.
 
 See the [mod README](mods/chrysaki-t3-stats/README.md) for the options and the file format.
 
+### Padoru song
+
+While the `chrysaki-padoru` theme is active, a small service plays the Padoru song ("hashire sori yo, kaze no you ni") when an agent turn starts. Linux only. It needs `pw-play` or `paplay`.
+
+The trigger is the T3 Code server trace file, `~/.t3/userdata/logs/server.trace.ndjson`. The server writes one `ProviderTurnAnalytics.runStarted` span for each turn that it starts. The orchestrator writes this span, not a provider adapter, so it fires for Claude and for Codex. A Claude Code hook such as `UserPromptSubmit` would miss Codex turns.
+
+This repo does not ship the audio. Its copyright belongs to its owners. Get the song yourself and keep it local:
+
+1. Save the full song as `local-art/padoru/padoru-song.ogg`. Git ignores `local-art/`.
+2. Run `scripts/padoru-song/install.sh`.
+
+The script copies the watcher and the song to `~/.local/share/chrysaki-t3/padoru-song/`, then starts the systemd user service `chrysaki-padoru-song`. The service does not read this checkout, so a branch switch does not break it.
+
+| Rule | Behaviour |
+|:---|:---|
+| Theme | Plays only while `t3 theme show` names `chrysaki-padoru`. The service caches the answer for 60 s, and drops the cache when T3 Code changes its settings file |
+| Overlap | A turn start never restarts the song. While the song plays, turn starts do nothing. After it ends, the next turn start plays it again |
+| Cooldown | 10 s after the song ends. Set `PADORU_SONG_COOLDOWN` in the unit to change it |
+| Stop | `~/.local/share/chrysaki-t3/padoru-song/padoru-song.sh stop` stops the song that plays now |
+| Off switch | Create `~/.config/chrysaki-t3/padoru-song/off` to stop the sound at each turn start. Delete the file to start it again |
+| No song file | Stays silent |
+
+Check the state with `~/.local/share/chrysaki-t3/padoru-song/padoru-song.sh status`. Read what it did with `journalctl --user -u chrysaki-padoru-song`.
+
+To remove it, run `scripts/padoru-song/install.sh --uninstall`. The command stops and disables the service, and deletes the unit file and `~/.local/share/chrysaki-t3/padoru-song/`.
+
 ## The usage card in T3 Code
 
 Two facts about the card in the thread details:
