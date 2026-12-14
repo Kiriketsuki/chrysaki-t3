@@ -332,3 +332,93 @@ def test_watch_pipeline_plays_once_for_the_thread_in_view(env: dict[str, str], t
     assert played(env).read_text().strip() == env["PADORU_SONG_FILE"]
     assert "skipped: the app shows 'chrysaki-t3 / Build: padoru'" in out
     assert "played with pw-play" in out
+
+
+@pytest.mark.parametrize("bad", [" ", "a b", "a\tb", "a\x00b"])
+def test_filter_drops_thread_ids_with_white_space(bad: str) -> None:
+    lines = [span("orchestrationV2.EventSink.write", "t1", bad), span(focus.RUN_STARTED, "t1")]
+    assert run_filter(lines) == ["0 -"]
+
+
+def test_filter_survives_bytes_that_are_not_utf8() -> None:
+    stream = [b"\xff\xfe broken\n", span(focus.RUN_STARTED, "t1").encode() + b"\n"]
+    assert run_filter(list(focus.text_lines(stream))) == ["0 -"]
+
+
+def test_filter_process_survives_bytes_that_are_not_utf8() -> None:
+    data = b"\xff\xfe broken\n" + span(focus.RUN_STARTED, "t1").encode() + b"\n"
+    result = subprocess.run(
+        ["python3", "-I", str(FOCUS), "filter"],
+        input=data,
+        capture_output=True,
+        check=False,
+        timeout=30,
+        env={"LC_ALL": "C.UTF-8", "PATH": "/usr/bin:/bin"},
+    )
+    assert result.returncode == 0
+    assert result.stdout.decode().split() == ["0", "-"]
+
+
+def test_check_fails_when_another_thread_has_the_same_title(env: dict[str, str]) -> None:
+    con = sqlite3.connect(env["PADORU_SONG_STATE_DB"])
+    con.execute(
+        "INSERT INTO orchestration_v2_projection_threads VALUES ('twin', 'p1', 'Build: padoru ', NULL)"
+    )
+    con.commit()
+    con.close()
+    windows(env, (APP, "chrysaki-t3 / Build: padoru", 0))
+    result = check(env, "check", THREAD)
+    assert result.returncode == 1
+    assert "another thread in the project has the title 'Build: padoru'" in result.stdout
+
+
+def test_check_ignores_a_deleted_twin_and_a_twin_in_another_project(env: dict[str, str]) -> None:
+    con = sqlite3.connect(env["PADORU_SONG_STATE_DB"])
+    con.executemany(
+        "INSERT INTO orchestration_v2_projection_threads VALUES (?, ?, 'Build: padoru', ?)",
+        [("old", "p1", "2026-12-01"), ("elsewhere", "p2", None)],
+    )
+    con.commit()
+    con.close()
+    windows(env, (APP, "chrysaki-t3 / Build: padoru", 0))
+    assert check(env, "check", THREAD).returncode == 0
+
+
+def watch_lines(env: dict[str, str], tmp_path: Path, lines: list[str], wait_s: float = 3) -> str:
+    """Runs the real watch pipeline over the lines and returns its log."""
+    trace = tmp_path / "t3" / "userdata" / "logs" / "server.trace.ndjson"
+    trace.parent.mkdir(parents=True, exist_ok=True)
+    trace.write_text("")
+    proc = subprocess.Popen(
+        ["bash", str(SCRIPT), "watch"], env=env, stdout=subprocess.PIPE, text=True, start_new_session=True
+    )
+    try:
+        time.sleep(1)
+        with trace.open("a") as f:
+            f.write("".join(line + "\n" for line in lines))
+        time.sleep(wait_s)
+    finally:
+        subprocess.run(["pkill", "-TERM", "-s", str(proc.pid)], check=False)
+        out = proc.communicate(timeout=10)[0]
+    return out
+
+
+def test_watch_stays_silent_for_a_turn_without_a_thread(env: dict[str, str], tmp_path: Path) -> None:
+    write_app_storage(Path(env["PADORU_SONG_CLIENT_STORAGE"]), PADORU)
+    windows(env, (APP, "chrysaki-t3 / Build: padoru", 0))
+    lines = [span("orchestrationV2.EventSink.write", "t1", " "), span(focus.RUN_STARTED, "t1")]
+    out = watch_lines(env, tmp_path, lines)
+    assert "skipped: the trace named no thread" in out
+    assert not played(env).exists()
+
+
+def test_watch_ignores_an_old_turn_start(env: dict[str, str], tmp_path: Path) -> None:
+    write_app_storage(Path(env["PADORU_SONG_CLIENT_STORAGE"]), PADORU)
+    windows(env, (APP, "chrysaki-t3 / Build: padoru", 0))
+    lines = [
+        span("orchestrationV2.EventSink.write", "t1", THREAD),
+        span(focus.RUN_STARTED, "t1", age_s=60),
+    ]
+    out = watch_lines(env, tmp_path, lines)
+    assert "skipped" not in out and "played" not in out
+    assert not played(env).exists()

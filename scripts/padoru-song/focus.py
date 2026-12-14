@@ -45,9 +45,17 @@ HYPRCTL_TIMEOUT_S = 2
 DB_TIMEOUT_S = 2
 
 TITLE_QUERY = (
-    "SELECT t.title, p.title FROM orchestration_v2_projection_threads t "
+    "SELECT t.title, p.title, t.project_id FROM orchestration_v2_projection_threads t "
     "JOIN projection_projects p ON p.project_id = t.project_id "
     "WHERE t.thread_id = ? AND t.deleted_at IS NULL"
+)
+# The window title names a thread only by its title. When another live thread
+# in the same project has the same title, the title cannot show which chat is
+# in view, so the check fails.
+TWIN_QUERY = (
+    "SELECT COUNT(*) FROM orchestration_v2_projection_threads "
+    "WHERE project_id = ? AND trim(title) = ? AND thread_id != ? "
+    "AND deleted_at IS NULL"
 )
 
 
@@ -83,7 +91,9 @@ def filter_lines(lines, out) -> None:
             continue
         attrs = span.get("attributes")
         thread = attrs.get(THREAD_ATTR) if isinstance(attrs, dict) else None
-        if isinstance(thread, str) and thread and trace not in threads:
+        # The caller splits the output on white space, so an id with white space
+        # could lose its place. The filter keeps only ids without it.
+        if isinstance(thread, str) and valid_id(thread) and trace not in threads:
             threads[trace] = thread
             if len(threads) > TRACE_CAP:
                 threads.popitem(last=False)
@@ -91,6 +101,16 @@ def filter_lines(lines, out) -> None:
             continue
         out.write(f"{span_age(span)} {threads.get(trace, '-')}\n")
         out.flush()
+
+
+def valid_id(thread: str) -> bool:
+    return bool(thread) and thread.isprintable() and not any(c.isspace() for c in thread)
+
+
+def text_lines(stream):
+    """Yields each line as text. A byte that is not UTF-8 must not end the filter."""
+    for raw in stream:
+        yield raw.decode("utf-8", errors="replace")
 
 
 def span_age(span: dict) -> int:
@@ -169,12 +189,17 @@ def thread_title(thread: str) -> str:
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=DB_TIMEOUT_S)
         try:
             row = con.execute(TITLE_QUERY, (thread,)).fetchone()
+            twins = 0
+            if row is not None and isinstance(row[0], str):
+                twins = con.execute(TWIN_QUERY, (row[2], row[0].strip(), thread)).fetchone()[0]
         finally:
             con.close()
     except sqlite3.Error as error:
         raise NoFocus(f"state database: {error}") from error
-    if row is None or not all(isinstance(v, str) and v.strip() for v in row):
+    if row is None or not all(isinstance(v, str) and v.strip() for v in row[:2]):
         raise NoFocus(f"no title for thread {thread}")
+    if twins:
+        raise NoFocus(f"another thread in the project has the title '{row[0].strip()}'")
     # The app trims both titles and joins them like this in its desktop window.
     return f"{row[1].strip()} / {row[0].strip()}"
 
@@ -190,7 +215,7 @@ def main(argv: list[str]) -> int:
     command = argv[1] if len(argv) > 1 else ""
     try:
         if command == "filter":
-            filter_lines(sys.stdin, sys.stdout)
+            filter_lines(text_lines(sys.stdin.buffer), sys.stdout)
             return 0
         if command == "check" and len(argv) == 3:
             check(argv[2])

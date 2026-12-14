@@ -191,7 +191,9 @@ watch() {
       if [[ ! "$age" =~ ^[0-9]+$ ]] || (( age > MAX_AGE_S )); then
         continue
       fi
-      try_play "$thread"
+      # An empty thread id would skip the focus check, which only a manual
+      # play may do. A turn start without an id stays silent.
+      try_play "${thread:--}"
     done
 }
 
