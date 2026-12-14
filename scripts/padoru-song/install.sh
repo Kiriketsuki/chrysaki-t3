@@ -31,6 +31,7 @@ do_install() {
   mkdir -p "$DATA_DIR" "$UNIT_DIR"
   install -m 0755 "$HERE/padoru-song.sh" "$DATA_DIR/padoru-song.sh"
   install -m 0644 "$HERE/app-theme.py" "$DATA_DIR/app-theme.py"
+  install -m 0644 "$HERE/focus.py" "$DATA_DIR/focus.py"
   if [[ -f "$CLIP_SRC" ]]; then
     install -m 0644 "$CLIP_SRC" "$DATA_DIR/padoru-song.ogg"
   else
