@@ -1,0 +1,118 @@
+/* Chrysaki Padoru. A winter night in navy, Santa red, gold and snow white. Padoru waits on the composer and runs while an agent works. */
+/* The repo ships no Padoru art. The install script replaces the marker below with the image from local-art/padoru/. Without it, Padoru does not show. */
+/* @@PADORU@@ */
+:root { --cp-red: #d3263b; --cp-gold: #f2c14e; --cp-snow: #f5f7fc; --cp-navy: #0b1430; --cp-ink: rgba(13, 22, 50, 0.86); }
+
+/* The scene is a still image. CSS draws the snow and the twinkle, so reduced motion can stop both. */
+[data-workspace-area="conversation"] {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background-color: #0b1430 !important;
+  background-image: linear-gradient(180deg, rgba(11, 20, 48, 0) 70%, rgba(11, 20, 48, 0.55) 100%), linear-gradient(90deg, rgba(11, 20, 48, 0) 0%, rgba(11, 20, 48, 0.45) 26%, rgba(11, 20, 48, 0.45) 74%, rgba(11, 20, 48, 0) 100%), var(--theme-background-image, none) !important;
+  background-size: 100% 100%, 100% 100%, cover !important;
+  background-position: center, center, center bottom !important;
+  background-repeat: no-repeat !important;
+}
+/* Snow falls on one layer that is one tile taller than the area. A transform moves it, so the browser does not repaint the layer. */
+[data-workspace-area="conversation"]::before { content: ""; position: absolute; left: -40px; right: -40px; top: -360px; bottom: 0; z-index: -1; pointer-events: none; background-image: @@SNOW@@; background-size: 360px 360px; background-repeat: repeat; will-change: transform; animation: cp-snow 14s linear infinite; }
+/* The twinkle layer covers the sky only. Gold and white glints pulse slowly. */
+[data-workspace-area="conversation"]::after { content: ""; position: absolute; inset: 0 0 45% 0; z-index: -1; pointer-events: none; background-image: @@TWINKLE@@; background-size: 100% 100%; background-repeat: no-repeat; opacity: 0.35; animation: cp-twinkle 3.6s ease-in-out infinite alternate; }
+@keyframes cp-snow { from { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(14px, 180px, 0); } to { transform: translate3d(0, 360px, 0); } }
+@keyframes cp-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
+
+/* Sidebar: navy glass under a string of lights. */
+[data-slot="sidebar-inner"] { position: relative; background: rgba(14, 25, 56, 0.9) !important; border-right: 1px solid rgba(242, 193, 78, 0.16) !important; }
+[data-slot="sidebar-inner"]::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 14px; z-index: 0; pointer-events: none; background: radial-gradient(circle 3px at 9px 9px, var(--cp-red) 0 2.6px, transparent 3px) 0 0 / 36px 14px repeat-x, radial-gradient(circle 3px at 21px 7px, var(--cp-gold) 0 2.6px, transparent 3px) 0 0 / 36px 14px repeat-x, radial-gradient(circle 3px at 33px 9px, var(--cp-snow) 0 2.6px, transparent 3px) 0 0 / 36px 14px repeat-x, radial-gradient(ellipse 18px 6px at 18px 0, transparent 0 5px, rgba(245, 247, 252, 0.28) 5px 6px, transparent 6px) 0 0 / 36px 14px repeat-x; filter: drop-shadow(0 0 3px rgba(242, 193, 78, 0.55)); animation: cp-lights 2.4s steps(2, jump-none) infinite alternate; }
+@keyframes cp-lights { from { opacity: 0.6; } to { opacity: 1; } }
+/* One glyph on the right of the sidebar top reads the list. A word label would run into the app title and its badge. Idle shows nothing. */
+[data-slot="sidebar-inner"]::after { content: ""; position: absolute; top: 17px; right: 12px; z-index: 0; pointer-events: none; font: 700 14px/16px "DejaVu Sans", system-ui, sans-serif; color: var(--cp-snow); text-shadow: 0 0 8px currentColor; }
+[data-slot="sidebar-inner"]:has([data-sidebar-row]:is([aria-label*=", Working,"], [aria-label$=", Working"], [aria-label*=", Setting up,"], [aria-label$=", Setting up"], [aria-label*=", Goal,"], [aria-label$=", Goal"]))::after { content: "♪"; color: #ff8a95; }
+[data-slot="sidebar-inner"]:has([data-sidebar-row]:is([aria-label*=", Approval,"], [aria-label$=", Approval"], [aria-label*=", Waiting,"], [aria-label$=", Waiting"]))::after { content: "★"; color: var(--cp-gold); }
+
+/* Thread status. Each row carries a bauble. Its colour follows the status word in the row label. */
+[data-thread-item] [data-sidebar-row] { --cp-bauble: #7f8db3; --cp-shine: rgba(245, 247, 252, 0.5); position: relative; padding-left: 34px !important; border-radius: 10px !important; }
+[data-thread-item] [data-sidebar-row]::before { content: ""; position: absolute; left: 10px; top: 50%; width: 15px; height: 19px; margin-top: -11px; pointer-events: none; transform-origin: 50% 0; background: linear-gradient(var(--cp-gold), var(--cp-gold)) 50% 0 / 6px 4px no-repeat, radial-gradient(circle at 36% 38%, var(--cp-shine) 0 1.6px, transparent 2.4px) 0 4px / 15px 15px no-repeat, radial-gradient(circle, var(--cp-bauble) 0 6.6px, transparent 7.2px) 0 4px / 15px 15px no-repeat; }
+[data-thread-item] [data-sidebar-row]:is([aria-label*=", Working,"], [aria-label$=", Working"], [aria-label*=", Setting up,"], [aria-label$=", Setting up"], [aria-label*=", Goal,"], [aria-label$=", Goal"]) { --cp-bauble: var(--cp-red); }
+[data-thread-item] [data-sidebar-row]:is([aria-label*=", Working,"], [aria-label$=", Working"], [aria-label*=", Setting up,"], [aria-label$=", Setting up"], [aria-label*=", Goal,"], [aria-label$=", Goal"])::before { animation: cp-swing 1.6s ease-in-out infinite alternate; }
+[data-thread-item] [data-sidebar-row]:is([aria-label*=", Approval,"], [aria-label$=", Approval"], [aria-label*=", Waiting,"], [aria-label$=", Waiting"]) { --cp-bauble: var(--cp-gold); }
+[data-thread-item] [data-sidebar-row]:is([aria-label*=", Approval,"], [aria-label$=", Approval"], [aria-label*=", Waiting,"], [aria-label$=", Waiting"])::before { filter: drop-shadow(0 0 4px rgba(242, 193, 78, 0.8)); animation: cp-glow 2.8s ease-in-out infinite; }
+[data-thread-item] [data-sidebar-row]:is([aria-label*=", Done,"], [aria-label$=", Done"]) { --cp-bauble: var(--cp-snow); --cp-shine: rgba(242, 193, 78, 0.9); }
+[data-thread-item] [data-sidebar-row]:is([aria-label*=", Failed,"], [aria-label$=", Failed"], [aria-label*=", Limited,"], [aria-label$=", Limited"]) { --cp-bauble: var(--app-theme-error-foreground, #f29aa2); }
+@keyframes cp-swing { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes cp-glow { 0%, 100% { filter: drop-shadow(0 0 1px rgba(242, 193, 78, 0.3)); } 50% { filter: drop-shadow(0 0 6px rgba(242, 193, 78, 0.95)); } }
+[data-thread-item] [data-sidebar-row]:hover { background-color: rgba(30, 44, 88, 0.7) !important; }
+[data-thread-item] [data-sidebar-row][class~="bg-sidebar-row-active"], [data-thread-item] [data-sidebar-row][class~="bg-sidebar-row-selected"] { border: 1px solid transparent; background: linear-gradient(rgba(40, 22, 48, 0.95), rgba(40, 22, 48, 0.95)) padding-box, linear-gradient(120deg, var(--cp-red), var(--cp-gold)) border-box !important; box-shadow: 0 0 22px -10px rgba(211, 38, 59, 0.9); }
+
+/* A soft red and gold hairline under the chat header. */
+[data-chat-header] { border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, var(--cp-red), var(--cp-gold), transparent) 1; }
+
+/* Requests are letters to Santa: a red wash and a gold edge. */
+[data-user-message-bubble] { border-radius: 12px 12px 4px 12px !important; border: 1px solid rgba(242, 193, 78, 0.45) !important; background: linear-gradient(135deg, rgba(122, 22, 40, 0.88), rgba(70, 16, 36, 0.9)) !important; box-shadow: 0 0 22px -12px rgba(211, 38, 59, 0.85) !important; }
+[data-user-message-bubble]::before { content: "✧ DEAR SANTA"; display: block; white-space: pre; font: 600 9.5px/1.4 ui-monospace, "JetBrains Mono", Consolas, monospace; letter-spacing: 0.16em; color: var(--cp-gold); padding-bottom: 5px; margin-bottom: 6px; border-bottom: 1px dashed rgba(242, 193, 78, 0.4); }
+[data-user-message-bubble]:has(> button[aria-expanded])::before { content: "✧ A LONG LETTER"; padding: 7px 12px 5px; }
+/* Replies come from the workshop. Snow sits on the top edge and a gold ribbon runs down the left. */
+[data-message-role="assistant"] .chat-markdown { position: relative; border-radius: 14px !important; border: 1px solid rgba(245, 247, 252, 0.14) !important; padding: 16px 18px 14px 22px !important; background: linear-gradient(var(--cp-snow), var(--cp-snow)) 0 0 / 100% 3px no-repeat, radial-gradient(ellipse 15px 7px at 26px 0, var(--cp-snow) 0 97%, transparent) 0 0 / 131px 8px repeat-x, radial-gradient(ellipse 8px 4.5px at 61px 0, var(--cp-snow) 0 96%, transparent) 0 0 / 131px 8px repeat-x, radial-gradient(ellipse 22px 5px at 104px 0, var(--cp-snow) 0 97%, transparent) 0 0 / 131px 8px repeat-x, linear-gradient(var(--cp-gold), var(--cp-gold)) 6px 14px / 2px calc(100% - 28px) no-repeat, rgba(13, 22, 50, 0.8) !important; box-shadow: 0 0 26px -16px rgba(242, 193, 78, 0.6) !important; }
+[data-message-role="assistant"] .chat-markdown > :first-child { margin-top: 0 !important; }
+[data-message-role="assistant"] .chat-markdown > :last-child { margin-bottom: 0 !important; }
+[data-message-role="assistant"] .chat-markdown::before { content: "✦ FROM THE WORKSHOP"; display: block; white-space: pre; font: 600 9.5px/1.4 ui-monospace, "JetBrains Mono", Consolas, monospace; letter-spacing: 0.14em; color: #ffd27a; padding-bottom: 6px; margin-bottom: 10px; border-bottom: 1px solid rgba(242, 193, 78, 0.28); }
+[data-timeline-row-kind="work"] .chat-markdown { background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+[data-timeline-row-kind="work"] .chat-markdown::before { content: none; }
+
+/* The composer is navy glass with snow on the top edge. */
+[data-slot="composer-host"] { border-radius: 14px !important; border: 0 !important; background: transparent !important; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(242, 193, 78, 0.4), 0 0 36px -14px rgba(211, 38, 59, 0.6) !important; transition: box-shadow 0.4s; }
+[data-slot="composer-host"]::before, [data-slot="composer-shell"]:not([data-context-row])::before { border-radius: 14px !important; background: radial-gradient(ellipse 80% 120% at 100% 100%, rgba(211, 38, 59, 0.16), transparent 70%), radial-gradient(ellipse 50% 90% at 0 0, rgba(242, 193, 78, 0.08), transparent 70%), rgba(12, 20, 46, 0.93) !important; }
+[data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"]))::after { content: ""; display: block !important; inset: -2px 14px auto 14px !important; height: 9px !important; border: 0 !important; border-radius: 3px 3px 0 0 !important; pointer-events: none; background: linear-gradient(var(--cp-snow), var(--cp-snow)) 0 0 / 100% 3px no-repeat, radial-gradient(ellipse 17px 7px at 30px 1px, var(--cp-snow) 0 97%, transparent) 0 0 / 149px 9px repeat-x, radial-gradient(ellipse 9px 5px at 71px 1px, var(--cp-snow) 0 96%, transparent) 0 0 / 149px 9px repeat-x, radial-gradient(ellipse 26px 6px at 118px 1px, var(--cp-snow) 0 97%, transparent) 0 0 / 149px 9px repeat-x !important; opacity: 0.92; }
+[data-slot="composer-host"]:focus-within { box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(242, 193, 78, 0.75), 0 0 44px -10px rgba(211, 38, 59, 0.85) !important; }
+
+/* Padoru lives on the after layer of the composer form. The layer spans the form, and the image sits at its left end. Translate moves her along the top edge. */
+[data-chat-composer-form] { position: relative; --cp-size: 78px; }
+[data-chat-composer-form]::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 6px); height: var(--cp-size); z-index: 1; pointer-events: none; background: var(--cp-padoru, none) 0 100% / auto var(--cp-size) no-repeat; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); transform-origin: calc(var(--cp-size) / 2) 100%; translate: calc(100% - var(--cp-size) - 10px) 0; animation: cp-sway 3.2s ease-in-out infinite alternate; }
+@keyframes cp-sway { from { rotate: -5deg; } to { rotate: 5deg; } }
+/* The label on the left says only what the CSS can know. */
+[data-chat-composer-form]::before { content: "✻ SILENT NIGHT"; position: absolute; top: -17px; left: 4px; pointer-events: none; font: 600 9.5px/12px ui-monospace, "JetBrains Mono", Consolas, monospace; letter-spacing: 0.16em; white-space: pre; color: rgba(245, 247, 252, 0.86); text-shadow: 0 1px 2px rgba(6, 10, 26, 0.95), 0 0 6px rgba(6, 10, 26, 0.8); }
+/* The agent-working check sits on body, because the composer is not inside the conversation area. */
+body:has([data-timeline-row-kind="working"], [data-timeline-row-kind="thinking"], [data-timeline-row-kind="work-live"]) [data-chat-composer-form]::before { content: "♪ HASHIRE SORI YO"; color: var(--cp-gold); }
+/* While a turn works, Padoru runs to the right end, turns and runs back. Translate carries her, scale turns her, and transform makes the bob. */
+body:has([data-timeline-row-kind="working"], [data-timeline-row-kind="thinking"], [data-timeline-row-kind="work-live"]) [data-chat-composer-form]::after { rotate: 0deg; animation: cp-run 7s linear infinite, cp-turn 7s step-end infinite, cp-bob 0.36s ease-in-out infinite alternate; }
+@keyframes cp-run { 0% { translate: 0 0; } 50% { translate: calc(100% - var(--cp-size)) 0; } 100% { translate: 0 0; } }
+@keyframes cp-turn { 0% { scale: 1 1; } 50% { scale: -1 1; } }
+@keyframes cp-bob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+body:has([data-timeline-row-kind="working"], [data-timeline-row-kind="thinking"], [data-timeline-row-kind="work-live"]) [data-slot="composer-host"]:not(:focus-within) { box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(242, 193, 78, 0.55), 0 0 40px -12px rgba(211, 38, 59, 0.8) !important; }
+
+/* Reduced motion stops every animation. Padoru then rests at the right end of the composer, working or idle. */
+@media (prefers-reduced-motion: reduce) {
+  [data-workspace-area="conversation"]::before, [data-workspace-area="conversation"]::after, [data-slot="sidebar-inner"]::before, [data-thread-item] [data-sidebar-row]::before, [data-chat-composer-form]::after { animation: none !important; }
+  [data-workspace-area="conversation"]::after { opacity: 0.7; }
+  [data-chat-composer-form]::after { rotate: 0deg !important; scale: 1 1 !important; transform: none !important; translate: calc(100% - var(--cp-size) - 10px) 0 !important; }
+}
+
+/* Glass cards and popups with a gold edge and a red ribbon on top. */
+[data-thread-details-card], [data-slot="popover-popup"], [data-slot="menu-popup"], [data-slot="dialog-popup"] { background: rgba(18, 30, 64, 0.95) !important; border: 1px solid rgba(242, 193, 78, 0.22) !important; border-radius: 14px !important; box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.8), 0 0 28px -12px rgba(211, 38, 59, 0.45) !important; }
+[data-thread-details-card] { background: linear-gradient(90deg, var(--cp-red), var(--cp-gold), var(--cp-red)) top / 100% 2px no-repeat, rgba(16, 27, 60, 0.96) !important; }
+[data-thread-details-card] section { border-top-style: dashed !important; border-top-color: rgba(245, 247, 252, 0.14) !important; }
+[data-thread-details-card] h3 { font: 600 9.5px/12px ui-monospace, "JetBrains Mono", Consolas, monospace !important; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cp-gold) !important; }
+[data-thread-details-card] [aria-label$="% left"] > span:last-child::after { content: " left"; font-weight: 400; color: #b6c2dc; }
+[data-thread-details-card] [aria-label$="% left"] > span:nth-child(2) > span:first-child:not([aria-hidden], [class*="bg-warning"], [class*="bg-error"]), [data-thread-details-card] [aria-label^="Context:"] > span:nth-child(2) > span:first-child:not([aria-hidden], [class*="bg-warning"], [class*="bg-error"]) { background: repeating-linear-gradient(-45deg, var(--cp-red) 0 6px, var(--cp-snow) 6px 12px) !important; }
+.chat-markdown-codeblock { border: 1px solid rgba(245, 247, 252, 0.12) !important; border-radius: 12px !important; }
+[data-environment-identification="pill"] { color: var(--cp-gold) !important; background: rgba(242, 193, 78, 0.08) !important; border: 1px solid rgba(242, 193, 78, 0.65) !important; box-shadow: 0 0 14px -2px rgba(242, 193, 78, 0.45) !important; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a3c6e; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #3d5290; }
+[data-slot="scroll-area-thumb"] { background: #2a3c6e !important; border-radius: 8px !important; }
+::selection { background: rgba(211, 38, 59, 0.45); color: #f5f7fc; }
+
+/* Screens without HDR show the night as near black. This block lifts the panels and the sky. HDR screens skip it. */
+@media not (dynamic-range: high) {
+  :root {
+    --app-theme-chrome: #121d3e !important;
+    --app-theme-toolbar: #15224a !important;
+    --app-theme-surface: #1a2852 !important;
+    --app-theme-surface-raised: #213260 !important;
+    --app-theme-input: #1a2852 !important;
+    --app-theme-border: #34497f !important;
+    --app-theme-sidebar: #15224a !important;
+  }
+  [data-workspace-area="conversation"] { background-color: #172449 !important; }
+  [data-slot="sidebar-inner"] { background-color: rgba(22, 35, 72, 0.92) !important; }
+}

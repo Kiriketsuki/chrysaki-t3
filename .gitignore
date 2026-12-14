@@ -12,3 +12,7 @@ patches/
 .playwright-mcp/
 # The combined preview page goes stale between theme rounds.
 themes/preview.html
+# Scratch output of the Padoru scene script.
+art/padoru/build/
+# Third-party art for local use only. It never goes in the repo.
+local-art/
