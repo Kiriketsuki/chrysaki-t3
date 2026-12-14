@@ -33,7 +33,7 @@ main { display: grid; gap: 12px; padding: 4px 16px 24px;
 .badge { font: 11px var(--mono); padding: 0 6px; border: 1px solid var(--blue-light); background: var(--blue);
   color: var(--text); border-radius: 2px; }
 .badge.personal { border-color: var(--amethyst); background: #2a1650; }
-.row { display: grid; grid-template-columns: 4.6rem 1fr 3.4rem; gap: 8px; align-items: center; margin-top: 6px; }
+.row { display: grid; grid-template-columns: 5.8rem 1fr 3.4rem; gap: 8px; align-items: center; margin-top: 6px; }
 .label { color: var(--text2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .val { font: 12px var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
 .bar { height: 8px; background: var(--abyss); border: 1px solid var(--border); border-radius: 1px; overflow: hidden; }
@@ -48,9 +48,11 @@ main { display: grid; gap: 12px; padding: 4px 16px 24px;
   border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--text2); font-variant-numeric: tabular-nums; }
 .empty { grid-column: 1 / -1; padding: 32px 12px; text-align: center; color: var(--muted);
   border: 1px dashed var(--border); border-radius: 2px; }
+.icon { width: 16px; height: 16px; vertical-align: -3px; margin-inline-end: 4px; }
 </style>
 </head>
 <body>
+<!-- bundled icons -->
 <div class="rule"></div>
 <header><h1>Sessions</h1><span id="status">connecting</span></header>
 <main id="root"></main>
@@ -71,6 +73,17 @@ function el(tag, cls, text) {
   if (text !== undefined) node.textContent = text;
   return node;
 }
+
+function decorate(node, name) {
+  const svg = document.getElementById("icon-" + name).content.firstElementChild.cloneNode(true);
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  node.prepend(svg);
+  return node;
+}
+
+decorate(document.querySelector("h1"), "sessions");
+decorate(statusEl, "connecting");
 
 function isNum(v) { return typeof v === "number" && Number.isFinite(v); }
 function pct(v) { return Math.max(0, Math.min(100, v)); }
@@ -109,7 +122,7 @@ function bar(percent, cls) {
 }
 
 function row(card, label, percent, cls, valueText, subText) {
-  card.appendChild(el("div", "row")).append(el("span", "label", label), bar(percent, cls), el("span", "val", valueText));
+  card.appendChild(el("div", "row")).append(decorate(el("span", "label", label), cls === "ctx" ? "context" : cls === "crit" ? "critical" : cls === "warn" ? "warning" : "limit"), bar(percent, cls), el("span", "val", valueText));
   if (subText) card.appendChild(el("div", "row")).append(el("span"), el("span", "sub", subText), el("span"));
 }
 
@@ -133,11 +146,11 @@ function limitRows(card, limits, prefix, now) {
 
 function metaLine(s) {
   const meta = el("div", "meta");
-  if (typeof s.model === "string" && s.model) meta.appendChild(el("span", "", s.model));
+  if (typeof s.model === "string" && s.model) meta.appendChild(decorate(el("span", "", s.model), "model"));
   const hub = s.hub;
   if (typeof hub === "object" && hub !== null && typeof hub.pool === "string") {
-    meta.appendChild(el("span", "badge " + (hub.pool === "personal" ? "personal" : ""), hub.pool));
-    if (typeof hub.seat === "string") meta.appendChild(el("span", "", hub.seat));
+    meta.appendChild(decorate(el("span", "badge " + (hub.pool === "personal" ? "personal" : ""), hub.pool), "pool"));
+    if (typeof hub.seat === "string") meta.appendChild(decorate(el("span", "", hub.seat), "seat"));
   }
   return meta;
 }
@@ -146,7 +159,7 @@ function hubBlock(card, s, now) {
   const hub = s.hub;
   if (typeof hub !== "object" || hub === null) return limitRows(card, s.limits, "", now);
   if (typeof hub.seat !== "string") {
-    card.appendChild(el("div", "muted", "hub seat unknown"));
+    card.appendChild(decorate(el("div", "muted", "hub seat unknown"), "seat"));
     return;
   }
   limitRows(card, hub.limits, "seat", now);
@@ -156,14 +169,14 @@ function card(s, now) {
   const age = isNum(s.updatedAt) ? now - s.updatedAt : 0;
   const c = el("section", "card" + (age > STALE_MS ? " stale" : ""));
   const head = el("div", "head");
-  head.append(el("div", "title", folderOf(s.cwd)), el("div", "age", ago(age)));
+  head.append(decorate(el("div", "title", folderOf(s.cwd)), "folder"), decorate(el("div", "age", ago(age)), age > STALE_MS ? "stale" : "age"));
   c.append(head, metaLine(s));
   contextRow(c, s.context);
   hubBlock(c, s, now);
   const stats = el("div", "stats");
   const cost = typeof s.cost === "object" && s.cost !== null && isNum(s.cost.usd) ? "$" + s.cost.usd.toFixed(2) + " est." : "no cost";
-  stats.append(el("span", "", cost), el("span", "", (isNum(s.turns) ? s.turns : 0) + " turns"),
-    el("span", "", (isNum(s.toolCalls) ? s.toolCalls : 0) + " tools"));
+  stats.append(decorate(el("span", "", cost), "cost"), decorate(el("span", "", (isNum(s.turns) ? s.turns : 0) + " turns"), "turns"),
+    decorate(el("span", "", (isNum(s.toolCalls) ? s.toolCalls : 0) + " tools"), "tools"));
   c.appendChild(stats);
   return c;
 }
@@ -172,7 +185,7 @@ function draw(data) {
   const sessions = Array.isArray(data.sessions) ? data.sessions : [];
   const now = isNum(data.now) ? data.now : Date.now();
   if (sessions.length === 0) {
-    root.replaceChildren(el("div", "empty", "No session has written stats yet."));
+    root.replaceChildren(decorate(el("div", "empty", "No session has written stats yet."), "empty"));
     return;
   }
   root.replaceChildren(...sessions.map(s => card(s, now)));
@@ -185,9 +198,11 @@ async function poll() {
     draw(await res.json());
     statusEl.className = "";
     statusEl.textContent = "live";
+    decorate(statusEl, "live");
   } catch (error) {
     statusEl.className = "bad";
     statusEl.textContent = "server unreachable";
+    decorate(statusEl, "offline");
   }
 }
 
